@@ -444,7 +444,7 @@ function openLang(){el('langModal').classList.add('show')}
 function closeLang(){el('langModal').classList.remove('show')}
 function setLang(l){
  lang=l;try{localStorage.setItem('wtg_lang',l)}catch(e){}
- applyI18n();closeLang();
+ applyI18n();closeLang();updVipUI();
  el('regionName').textContent=lang==='en'?region.en:`${toHans(region.zh)} ${region.en}`;
  buildFlightSelects();setHero(region);loadSights();loadWx(true);renderInfo();
 }
@@ -456,6 +456,7 @@ function go(v){
  if(v==='weather')loadWx();
  if(v==='fx')loadFx();
  if(v==='plan')renderPlan();
+ if(v==='vip')updVipUI();
  if(v==='info')renderInfo();
  window.scrollTo(0,0);
 }
