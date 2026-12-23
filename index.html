@@ -539,10 +539,11 @@ function onVoiceResult(txt){
 
 /* ---------- 景點 ---------- */
 const IMG_OVR={'Happy Valley Shenzhen':'images/happy-valley-shenzhen.jpg'};
+const ZHW={'Happy Valley Shenzhen':'深圳欢乐谷','Window of the World, Shenzhen':'世界之窗 (深圳)','Splendid China Folk Village':'錦繡中華民俗村'};
 const BLOCK=/station|railway|road|street|avenue|building|centre|center|exchange|school|hospital|fire station|estate|車站|地鐵站|火車站|街道|大廈|大樓|交易所|學校|醫院|消防局|屋邨|住宅|停車場|隧道|收費站/i;
 async function resolveSight(pair,cityEn){
  const [zh,en]=pair;
- const tries=lang==='en'?[[en,'en.wikipedia.org']]:[[zh,'zh.wikipedia.org'],[en,'en.wikipedia.org']];
+ const tries=lang==='en'?[[en,'en.wikipedia.org']]:[[ZHW[en]||zh,'zh.wikipedia.org'],[zh,'zh.wikipedia.org'],[en,'en.wikipedia.org']];
  for(const [title,host] of tries){
    const d=await jget(sumUrl(host,title),9000);
    if(d&&d.type!=='disambiguation'&&(d.extract||d.coordinates)){
@@ -637,10 +638,23 @@ async function openSight(i){
  el('dMeta').textContent=`📍 ${fmtD(dd)} · ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`;
  if(p.wtitle){
    const d=await jget(sumUrl(p.whost,p.wtitle),10000);
-   el('dText').textContent=(d&&d.extract)?toHans(d.extract):(p.x||t.famous);
-   const ml=await jget(`https://${p.whost}/api/rest_v1/page/media-list/${encodeURIComponent(p.wtitle.replace(/ /g,'_'))}`,10000);
-   let imgs=[];
-   if(ml&&ml.items)ml.items.forEach(it=>{if(it.type==='image'&&it.srcset&&it.srcset.length){const s=it.srcset[it.srcset.length-1].src;imgs.push(s.startsWith('//')?'https:'+s:s)}});
+   let full=(d&&d.extract)?d.extract:'';
+   if(full.length<220){
+     const ex=await jget(`https://${p.whost}/w/api.php?action=query&prop=extracts&explaintext=1&titles=${encodeURIComponent(p.wtitle)}&format=json&origin=*`,10000);
+     if(ex&&ex.query&&ex.query.pages){const pg=Object.values(ex.query.pages)[0];if(pg&&pg.extract&&pg.extract.length>full.length)full=pg.extract}
+   }
+   el('dText').textContent=full?toHans(full.replace(/==+[^=]+==+/g,'').replace(/\n{2,}/g,'\n').slice(0,1600)):(p.x||t.famous);
+   const getImgs=async(host,title)=>{
+     const ml=await jget(`https://${host}/api/rest_v1/page/media-list/${encodeURIComponent(title.replace(/ /g,'_'))}`,10000);
+     const out=[];
+     if(ml&&ml.items)ml.items.forEach(it=>{if(it.type==='image'&&it.srcset&&it.srcset.length){const s=it.srcset[it.srcset.length-1].src;out.push(s.startsWith('//')?'https:'+s:s)}});
+     return out;
+   };
+   let imgs=await getImgs(p.whost,p.wtitle);
+   if(imgs.length<3&&p.wen){
+     const alt=p.whost==='en.wikipedia.org'?['zh.wikipedia.org',ZHW[p.wen]||p.wen]:['en.wikipedia.org',p.wen];
+     if(alt[1])imgs=imgs.concat(await getImgs(alt[0],alt[1]));
+   }
    imgs=[...new Set(imgs)].filter(u=>!/\.(svg|webm|ogv)/i.test(u)).slice(0,8);
    if(p.img&&!imgs.includes(p.img))imgs.unshift(p.img);
    if(imgs.length)el('dGal').innerHTML=imgs.map(u=>`<img src="${u}" loading="lazy" alt="">`).join('');
