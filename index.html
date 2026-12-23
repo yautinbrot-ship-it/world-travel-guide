@@ -644,18 +644,26 @@ async function openSight(i){
      if(ex&&ex.query&&ex.query.pages){const pg=Object.values(ex.query.pages)[0];if(pg&&pg.extract&&pg.extract.length>full.length)full=pg.extract}
    }
    el('dText').textContent=full?toHans(full.replace(/==+[^=]+==+/g,'').replace(/\n{2,}/g,'\n').slice(0,1600)):(p.x||t.famous);
-   const getImgs=async(host,title)=>{
+   const BADIMG=/locator|map|logo|icon|diagram|plan|coat|flag|symbol|poster|\.(svg|webm|ogv)/i;
+   const mediaImgs=async(host,title)=>{
      const ml=await jget(`https://${host}/api/rest_v1/page/media-list/${encodeURIComponent(title.replace(/ /g,'_'))}`,10000);
      const out=[];
      if(ml&&ml.items)ml.items.forEach(it=>{if(it.type==='image'&&it.srcset&&it.srcset.length){const s=it.srcset[it.srcset.length-1].src;out.push(s.startsWith('//')?'https:'+s:s)}});
      return out;
    };
-   let imgs=await getImgs(p.whost,p.wtitle);
-   if(imgs.length<3&&p.wen){
-     const alt=p.whost==='en.wikipedia.org'?['zh.wikipedia.org',ZHW[p.wen]||p.wen]:['en.wikipedia.org',p.wen];
-     if(alt[1])imgs=imgs.concat(await getImgs(alt[0],alt[1]));
-   }
-   imgs=[...new Set(imgs)].filter(u=>!/\.(svg|webm|ogv)/i.test(u)).slice(0,8);
+   const commonsImgs=async(q)=>{
+     if(!q)return[];
+     const d=await jget(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q+' filetype:bitmap')}&gsrnamespace=6&gsrlimit=24&prop=imageinfo&iiprop=url|size&iiurlwidth=1280&format=json&origin=*`,12000);
+     if(!d||!d.query||!d.query.pages)return[];
+     return Object.values(d.query.pages).filter(pg=>pg.imageinfo&&pg.imageinfo[0]&&pg.imageinfo[0].width>=600).sort((a,b)=>(b.imageinfo[0].width*b.imageinfo[0].height)-(a.imageinfo[0].width*a.imageinfo[0].height)).map(pg=>pg.imageinfo[0].thumburl||pg.imageinfo[0].url);
+   };
+   let imgs=await mediaImgs(p.whost,p.wtitle);
+   const jobs=[commonsImgs(p.wen||p.t)];
+   if(p.whost==='en.wikipedia.org'){const zt=ZHW[p.wen];if(zt){jobs.push(mediaImgs('zh.wikipedia.org',zt));jobs.push(commonsImgs(zt))}}
+   else if(p.wen){jobs.push(mediaImgs('en.wikipedia.org',p.wen))}
+   const extra=await Promise.all(jobs);
+   extra.forEach(a=>{imgs=imgs.concat(a)});
+   const seen=new Set();imgs=imgs.filter(u=>{if(!u||BADIMG.test(u))return false;const k=decodeURIComponent(u.split('/').pop().replace(/^\d+px-/,'')).toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,14);
    if(p.img&&!imgs.includes(p.img))imgs.unshift(p.img);
    if(imgs.length)el('dGal').innerHTML=imgs.map(u=>`<img src="${u}" loading="lazy" alt="">`).join('');
  }else{
