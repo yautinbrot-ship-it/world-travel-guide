@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -28,14 +30,15 @@ import com.android.billingclient.api.QueryProductDetailsParams;
 import com.android.billingclient.api.QueryPurchasesParams;
 import com.google.common.collect.ImmutableList;
 
-import android.os.Build;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class MainActivity extends Activity {
 
@@ -46,121 +49,161 @@ public class MainActivity extends Activity {
     private static final String LIFE_ID = "vip_lifetime";
 
     private BillingClient billingClient;
-    private final java.util.Map<String, ProductDetails> detailsMap = new java.util.HashMap<>();
-    private boolean billingReady = false;
+    private PurchasesUpdatedListener purchasesListener;
+    private final Map<String, ProductDetails> detailsMap = new HashMap<>();
+    private volatile boolean billingReady = false;
+    private boolean billingStarting = false;
 
-    // ---------- Google Play Billing ----------
-
-    private final PurchasesUpdatedListener purchasesUpdatedListener = (billingResult, purchases) -> {
-        if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) {
-            for (Purchase p : purchases) handlePurchase(p);
-        } else if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.USER_CANCELED) {
-            jsToast("已取消付款");
-        } else {
-            jsToast("付款未成功，請再試（" + billingResult.getResponseCode() + "）");
-        }
-    };
+    // ---------- Google Play Billing (lazy, fully guarded) ----------
 
     private void setupBilling() {
-        billingClient = BillingClient.newBuilder(this)
-                .setListener(purchasesUpdatedListener)
-                .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
-                .build();
-        billingClient.startConnection(new BillingClientStateListener() {
-            @Override
-            public void onBillingSetupFinished(BillingResult billingResult) {
-                if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
-                    billingReady = true;
-                    queryProducts();
-                    queryActivePurchases();
+        if (billingClient != null || billingStarting) return;
+        billingStarting = true;
+        try {
+            purchasesListener = new PurchasesUpdatedListener() {
+                @Override
+                public void onPurchasesUpdated(BillingResult billingResult, List<Purchase> purchases) {
+                    try {
+                        if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) {
+                            for (Purchase p : purchases) handlePurchase(p);
+                        } else if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.USER_CANCELED) {
+                            jsToast("已取消付款");
+                        } else {
+                            jsToast("付款未成功，請再試（" + billingResult.getResponseCode() + "）");
+                        }
+                    } catch (Throwable ignored) {}
                 }
-            }
-            @Override
-            public void onBillingServiceDisconnected() {
-                billingReady = false;
-            }
-        });
+            };
+            billingClient = BillingClient.newBuilder(this)
+                    .setListener(purchasesListener)
+                    .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+                    .build();
+            billingClient.startConnection(new BillingClientStateListener() {
+                @Override
+                public void onBillingSetupFinished(BillingResult billingResult) {
+                    try {
+                        if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                            billingReady = true;
+                            queryProducts();
+                            queryActivePurchases();
+                        }
+                    } catch (Throwable ignored) {}
+                }
+                @Override
+                public void onBillingServiceDisconnected() {
+                    billingReady = false;
+                }
+            });
+        } catch (Throwable t) {
+            billingReady = false;
+            billingClient = null;
+        } finally {
+            billingStarting = false;
+        }
     }
 
     private void queryProducts() {
-        ImmutableList.Builder<QueryProductDetailsParams.Product> subs = ImmutableList.builder();
-        for (String id : SUB_IDS) {
-            subs.add(QueryProductDetailsParams.Product.newBuilder()
-                    .setProductId(id).setProductType(BillingClient.ProductType.SUBS).build());
-        }
-        billingClient.queryProductDetailsAsync(
-                QueryProductDetailsParams.newBuilder().setProductList(subs.build()).build(),
-                (billingResult, list) -> {
-                    if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK && list != null) {
-                        for (ProductDetails pd : list) {
-                            detailsMap.put(pd.getProductId(), pd);
-                            try {
-                                pushPrice(pd.getProductId(), pd.getSubscriptionOfferDetails().get(0)
-                                        .getPricingPhases().getPricingPhaseList().get(0).getFormattedPrice());
-                            } catch (Exception ignored) {}
-                        }
-                    }
-                });
-        billingClient.queryProductDetailsAsync(
-                QueryProductDetailsParams.newBuilder().setProductList(ImmutableList.of(
-                        QueryProductDetailsParams.Product.newBuilder()
-                                .setProductId(LIFE_ID).setProductType(BillingClient.ProductType.INAPP).build())).build(),
-                (billingResult, list) -> {
-                    if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK && list != null) {
-                        for (ProductDetails pd : list) {
-                            detailsMap.put(pd.getProductId(), pd);
-                            try {
-                                pushPrice(pd.getProductId(), pd.getOneTimePurchaseOfferDetails().getFormattedPrice());
-                            } catch (Exception ignored) {}
-                        }
-                    }
-                });
+        try {
+            if (billingClient == null || !billingReady) return;
+            ImmutableList.Builder<QueryProductDetailsParams.Product> subs = ImmutableList.builder();
+            for (String id : SUB_IDS) {
+                subs.add(QueryProductDetailsParams.Product.newBuilder()
+                        .setProductId(id).setProductType(BillingClient.ProductType.SUBS).build());
+            }
+            billingClient.queryProductDetailsAsync(
+                    QueryProductDetailsParams.newBuilder().setProductList(subs.build()).build(),
+                    (billingResult, list) -> {
+                        try {
+                            if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK && list != null) {
+                                for (ProductDetails pd : list) {
+                                    detailsMap.put(pd.getProductId(), pd);
+                                    try {
+                                        pushPrice(pd.getProductId(), pd.getSubscriptionOfferDetails().get(0)
+                                                .getPricingPhases().getPricingPhaseList().get(0).getFormattedPrice());
+                                    } catch (Throwable ignored) {}
+                                }
+                            }
+                        } catch (Throwable ignored) {}
+                    });
+            billingClient.queryProductDetailsAsync(
+                    QueryProductDetailsParams.newBuilder().setProductList(ImmutableList.of(
+                            QueryProductDetailsParams.Product.newBuilder()
+                                    .setProductId(LIFE_ID).setProductType(BillingClient.ProductType.INAPP).build())).build(),
+                    (billingResult, list) -> {
+                        try {
+                            if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK && list != null) {
+                                for (ProductDetails pd : list) {
+                                    detailsMap.put(pd.getProductId(), pd);
+                                    try {
+                                        pushPrice(pd.getProductId(), pd.getOneTimePurchaseOfferDetails().getFormattedPrice());
+                                    } catch (Throwable ignored) {}
+                                }
+                            }
+                        } catch (Throwable ignored) {}
+                    });
+        } catch (Throwable ignored) {}
     }
 
     private void pushPrice(String pid, String fp) {
         if (fp == null) return;
         final String safe = fp.replace("'", "");
-        runOnUiThread(() -> webView.evaluateJavascript("onPlayPrice('" + pid + "','" + safe + "')", null));
+        runOnUiThread(() -> {
+            try {
+                if (webView != null) webView.evaluateJavascript("onPlayPrice('" + pid + "','" + safe + "')", null);
+            } catch (Throwable ignored) {}
+        });
     }
 
     private void queryActivePurchases() {
-        if (billingClient == null || !billingReady) return;
-        for (String type : new String[]{BillingClient.ProductType.SUBS, BillingClient.ProductType.INAPP}) {
-            billingClient.queryPurchasesAsync(
-                    QueryPurchasesParams.newBuilder().setProductType(type).build(),
-                    (billingResult, purchases) -> {
-                        if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) {
-                            for (Purchase p : purchases) handlePurchase(p);
-                        }
-                    });
-        }
+        try {
+            if (billingClient == null || !billingReady) return;
+            for (String type : new String[]{BillingClient.ProductType.SUBS, BillingClient.ProductType.INAPP}) {
+                billingClient.queryPurchasesAsync(
+                        QueryPurchasesParams.newBuilder().setProductType(type).build(),
+                        (billingResult, purchases) -> {
+                            try {
+                                if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) {
+                                    for (Purchase p : purchases) handlePurchase(p);
+                                }
+                            } catch (Throwable ignored) {}
+                        });
+            }
+        } catch (Throwable ignored) {}
     }
 
     private void handlePurchase(Purchase p) {
-        if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
-            if (!p.isAcknowledged()) {
-                billingClient.acknowledgePurchase(
-                        AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.getPurchaseToken()).build(),
-                        billingResult -> {});
+        try {
+            if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
+                if (!p.isAcknowledged() && billingClient != null) {
+                    billingClient.acknowledgePurchase(
+                            AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.getPurchaseToken()).build(),
+                            billingResult -> {});
+                }
+                runOnUiThread(() -> {
+                    try {
+                        if (webView != null) webView.evaluateJavascript("onVipPurchased()", null);
+                    } catch (Throwable ignored) {}
+                });
             }
-            runOnUiThread(() -> webView.evaluateJavascript("onVipPurchased()", null));
-        }
+        } catch (Throwable ignored) {}
     }
 
     public class BillingBridge {
         @JavascriptInterface
         public void buyVip(String productId) {
             runOnUiThread(() -> {
-                if (!billingReady || billingClient == null) {
-                    jsToast("Google Play 收款未就緒，請檢查網絡後重開 app");
-                    return;
-                }
-                ProductDetails pd = detailsMap.get(productId);
-                if (pd == null) {
-                    jsToast("Play Console 未建立呢個 VIP 商品，或者商品未啟用");
-                    return;
-                }
                 try {
+                    if (!billingReady || billingClient == null) {
+                        setupBilling();
+                        jsToast("Google Play 收款連接中，請稍等再撳一次");
+                        return;
+                    }
+                    ProductDetails pd = detailsMap.get(productId);
+                    if (pd == null) {
+                        queryProducts();
+                        jsToast("商品資料載入中，請稍等再撳一次");
+                        return;
+                    }
                     BillingFlowParams.ProductDetailsParams.Builder pdb =
                             BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(pd);
                     if (BillingClient.ProductType.SUBS.equals(pd.getProductType())) {
@@ -170,7 +213,7 @@ public class MainActivity extends Activity {
                             .setProductDetailsParamsList(ImmutableList.of(pdb.build()))
                             .build();
                     billingClient.launchBillingFlow(MainActivity.this, flowParams);
-                } catch (Exception e) {
+                } catch (Throwable t) {
                     jsToast("未能開啟付款頁，請再試");
                 }
             });
@@ -178,10 +221,13 @@ public class MainActivity extends Activity {
     }
 
     private void jsToast(String msg) {
-        runOnUiThread(() -> webView.evaluateJavascript(
-                "toast('" + msg.replace("'", "") + "')", null));
+        runOnUiThread(() -> {
+            try {
+                if (webView != null) webView.evaluateJavascript(
+                        "toast('" + msg.replace("'", "") + "')", null);
+            } catch (Throwable ignored) {}
+        });
     }
-
 
     // ---------- Voice search (native speech recognition) ----------
 
@@ -192,12 +238,17 @@ public class MainActivity extends Activity {
     public class VoiceBridge {
         @JavascriptInterface
         public void startVoice() {
-            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                pendingVoice = true;
-                runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_AUDIO));
-                return;
-            }
-            startRecognizer();
+            try {
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    pendingVoice = true;
+                    runOnUiThread(() -> {
+                        try { requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_AUDIO); }
+                        catch (Throwable ignored) {}
+                    });
+                    return;
+                }
+                startRecognizer();
+            } catch (Throwable ignored) {}
         }
     }
 
@@ -212,11 +263,13 @@ public class MainActivity extends Activity {
                 recognizer = SpeechRecognizer.createSpeechRecognizer(this);
                 recognizer.setRecognitionListener(new RecognitionListener() {
                     @Override public void onResults(Bundle results) {
-                        ArrayList<String> m = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-                        if (m != null && !m.isEmpty()) {
-                            String text = m.get(0).replace("'", "").replace("\\", "");
-                            webView.evaluateJavascript("onVoiceResult('" + text + "')", null);
-                        }
+                        try {
+                            ArrayList<String> m = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                            if (m != null && !m.isEmpty() && webView != null) {
+                                String text = m.get(0).replace("'", "").replace("\\", "");
+                                webView.evaluateJavascript("onVoiceResult('" + text + "')", null);
+                            }
+                        } catch (Throwable ignored) {}
                     }
                     @Override public void onError(int error) { jsToast("語音搜尋未成功，請再試"); }
                     @Override public void onReadyForSpeech(Bundle p) {}
@@ -233,7 +286,7 @@ public class MainActivity extends Activity {
                 intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
                 intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "請講出想去的地方");
                 recognizer.startListening(intent);
-            } catch (Exception e) {
+            } catch (Throwable e) {
                 jsToast("語音搜尋啟動失敗");
             }
         });
@@ -242,23 +295,40 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == REQ_AUDIO && pendingVoice
-                && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            pendingVoice = false;
-            startRecognizer();
+        try {
+            if (requestCode == REQ_AUDIO && pendingVoice
+                    && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                pendingVoice = false;
+                startRecognizer();
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    // ---------- WebView shell ----------
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        try {
+            buildUi();
+        } catch (Throwable t) {
+            // Last-resort fallback: show a plain message instead of dying
+            try {
+                android.widget.TextView tv = new android.widget.TextView(this);
+                tv.setText("應用程式啟動時遇到問題，請重開一次。");
+                tv.setTextSize(16);
+                setContentView(tv);
+            } catch (Throwable ignored) {}
         }
     }
 
-    // ---------- WebView ----------
-
-    @Override
-    private void realStart() {
-        stage("realStart-enter");
+    private void buildUi() {
         webView = new WebView(this);
-        stage("webview-created");
         setContentView(webView);
-        getWindow().setStatusBarColor(0xFF0D6E63);
-        getWindow().setNavigationBarColor(0xFFF6F3EE);
+        try {
+            getWindow().setStatusBarColor(0xFF0D6E63);
+            getWindow().setNavigationBarColor(0xFFF6F3EE);
+        } catch (Throwable ignored) {}
 
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
@@ -275,11 +345,15 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
-                if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                    callback.invoke(origin, true, false);
-                } else {
-                    requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
-                    callback.invoke(origin, true, false);
+                try {
+                    if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                        callback.invoke(origin, true, false);
+                    } else {
+                        requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
+                        callback.invoke(origin, true, false);
+                    }
+                } catch (Throwable ignored) {
+                    try { callback.invoke(origin, false, false); } catch (Throwable ignored2) {}
                 }
             }
         });
@@ -287,144 +361,68 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                Uri url = request.getUrl();
-                if (HOST.equals(url.getHost())) {
-                    String path = url.getPath();
-                    if (path == null || path.equals("/")) path = "/index.html";
-                    try {
-                        InputStream in = getAssets().open("public" + path);
-                        WebResourceResponse resp = new WebResourceResponse(mimeOf(path), "UTF-8", in);
-                        resp.setResponseHeaders(java.util.Collections.singletonMap("Access-Control-Allow-Origin", "*"));
-                        return resp;
-                    } catch (Exception e) {
-                        return new WebResourceResponse("text/plain", "UTF-8", null);
+                try {
+                    Uri url = request.getUrl();
+                    if (HOST.equals(url.getHost())) {
+                        String path = url.getPath();
+                        if (path == null || path.equals("/")) path = "/index.html";
+                        try {
+                            InputStream in = getAssets().open("public" + path);
+                            WebResourceResponse resp = new WebResourceResponse(mimeOf(path), "UTF-8", in);
+                            resp.setResponseHeaders(java.util.Collections.singletonMap("Access-Control-Allow-Origin", "*"));
+                            return resp;
+                        } catch (Exception e) {
+                            return new WebResourceResponse("text/plain", "UTF-8", null);
+                        }
                     }
-                }
+                } catch (Throwable ignored) {}
                 return null;
             }
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                Uri url = request.getUrl();
-                if (HOST.equals(url.getHost())) return false;
-                try { startActivity(new Intent(Intent.ACTION_VIEW, url)); } catch (Exception e) {}
-                return true;
+                try {
+                    Uri url = request.getUrl();
+                    if (HOST.equals(url.getHost())) return false;
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, url)); } catch (Exception e) {}
+                    return true;
+                } catch (Throwable ignored) {
+                    return false;
+                }
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                // Start billing well after the UI is up; it can never block startup.
+                new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                    try { setupBilling(); } catch (Throwable ignored) {}
+                }, 2000);
             }
         });
 
-        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
-        }
+        try {
+            if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
+            }
+        } catch (Throwable ignored) {}
 
-        stage("clients-set");
         webView.loadUrl("https://" + HOST + "/index.html");
-        stage("loadUrl-called");
-        try { setupBilling(); } catch (Throwable t) { billingReady = false; }
-        stage("realStart-complete");
-    }
-
-    // ---------- Startup diagnostics (v1.3.1) ----------
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        installCrashLogger();
-        stage("boot");
-        String prev = readDiagFile("diag-crash.txt");
-        if (prev != null && prev.length() > 0) {
-            String stages = readDiagFile("diag-stage.txt");
-            try {
-                new java.io.File(diagDir(), "diag-crash.txt").delete();
-                new java.io.File(diagDir(), "diag-stage.txt").delete();
-            } catch (Throwable ignored) {}
-            showDiagScreen("上次啟動出錯（請影低呢版畀我）：\n\n" + prev
-                    + "\n\n--- 進度 ---\n" + stages);
-            return;
-        }
-        try {
-            realStart();
-        } catch (Throwable t) {
-            writeDiagFile("diag-crash.txt", stackOf(t));
-            showDiagScreen("啟動即刻出錯（請影低呢版畀我）：\n\n" + stackOf(t)
-                    + "\n\n--- 進度 ---\n" + readDiagFile("diag-stage.txt"));
-        }
-    }
-
-    private void showDiagScreen(String text) {
-        try {
-            android.widget.TextView tv = new android.widget.TextView(this);
-            tv.setText(text);
-            tv.setTextSize(11);
-            android.widget.ScrollView sv = new android.widget.ScrollView(this);
-            sv.addView(tv);
-            setContentView(sv);
-        } catch (Throwable ignored) {}
-    }
-
-    private String stackOf(Throwable t) {
-        java.io.StringWriter sw = new java.io.StringWriter();
-        t.printStackTrace(new java.io.PrintWriter(sw));
-        return sw.toString();
-    }
-
-    private void installCrashLogger() {
-        final Thread.UncaughtExceptionHandler prevHandler = Thread.getDefaultUncaughtExceptionHandler();
-        Thread.setDefaultUncaughtExceptionHandler((thread, t) -> {
-            try { writeDiagFile("diag-crash.txt", stackOf(t)); } catch (Throwable ignored) {}
-            if (prevHandler != null) prevHandler.uncaughtException(thread, t);
-        });
-    }
-
-    private java.io.File diagDir() {
-        java.io.File d = getExternalFilesDir(null);
-        return d != null ? d : getFilesDir();
-    }
-
-    private void stage(String s) {
-        try {
-            java.io.File f = new java.io.File(diagDir(), "diag-stage.txt");
-            java.io.FileWriter w = new java.io.FileWriter(f, true);
-            w.write(s + "\n");
-            w.close();
-        } catch (Throwable ignored) {}
-    }
-
-    private void writeDiagFile(String name, String content) {
-        java.io.File f = new java.io.File(diagDir(), name);
-        java.io.FileWriter w = null;
-        try {
-            w = new java.io.FileWriter(f, false);
-            w.write(content);
-        } catch (Throwable ignored) {
-        } finally {
-            if (w != null) try { w.close(); } catch (Throwable ignored) {}
-        }
-    }
-
-    private String readDiagFile(String name) {
-        try {
-            java.io.File f = new java.io.File(diagDir(), name);
-            if (!f.exists()) return null;
-            java.io.FileInputStream in = new java.io.FileInputStream(f);
-            byte[] buf = new byte[(int) f.length()];
-            int n = in.read(buf);
-            in.close();
-            return n > 0 ? new String(buf, 0, n, "UTF-8") : "";
-        } catch (Throwable e) {
-            return null;
-        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        queryActivePurchases();
+        try { queryActivePurchases(); } catch (Throwable ignored) {}
     }
 
     @Override
     protected void onDestroy() {
-        if (recognizer != null) { recognizer.destroy(); recognizer = null; }
-        if (billingClient != null) billingClient.endConnection();
+        try {
+            if (recognizer != null) { recognizer.destroy(); recognizer = null; }
+        } catch (Throwable ignored) {}
+        try {
+            if (billingClient != null) billingClient.endConnection();
+        } catch (Throwable ignored) {}
         super.onDestroy();
     }
 
@@ -441,7 +439,9 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) webView.goBack();
-        else super.onBackPressed();
+        try {
+            if (webView != null && webView.canGoBack()) { webView.goBack(); return; }
+        } catch (Throwable ignored) {}
+        super.onBackPressed();
     }
 }
