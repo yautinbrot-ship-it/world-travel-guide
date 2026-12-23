@@ -336,7 +336,7 @@ function locate(manual){
 
 async function loadSights(){
  el('sightsList').innerHTML='<div class="empty"><span class="spin"></span> 載入景點中…</div>';
- const u=`https://en.wikipedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${region.lat}|${region.lng}&ggsradius=10000&ggslimit=24&prop=pageimages|extracts&exintro&explaintext=1&pithumbsize=400&format=json&origin=*`;
+ const u=`https://en.wikipedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${region.lat}|${region.lng}&ggsradius=10000&ggslimit=24&prop=pageimages|extracts|coordinates&exintro&explaintext=1&pithumbsize=400&format=json&origin=*`;
  const d=await jget(u,12000);
  places=[];
  if(d&&d.query&&d.query.pages){
