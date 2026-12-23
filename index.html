@@ -476,8 +476,9 @@ function renderPlan(){
  el('planList').innerHTML=plan.length?plan.map((p,i)=>`<div class="plan-it">${p.img?`<img src="${p.img}" alt="">`:''}<div style="flex:1;min-width:0"><div style="font-weight:900;font-size:1rem">${i+1}. ${p.t}</div><div style="display:flex;gap:7px;margin-top:7px"><button class="btn btn-acc mini" onclick="navTo(${p.lat},${p.lng},'')">🧭 一鍵導航</button><button class="btn mini" onclick="plan.splice(${i},1);localStorage.setItem('wtg_plan',JSON.stringify(plan));renderPlan()">🗑️ 移除</button></div></div></div>`).join(''):'<div class="empty">未有行程<br>去「景點」撳 ⭐ 加入行程</div>';
 }
 
+function onPlayPrice(t){window.__playPrice=t;el('vipPrice').textContent=t}
 function updVipUI(){
- el('vipPrice').textContent=`${vipCfg.cur}${vipCfg.price}`;
+ el('vipPrice').textContent=window.__playPrice||`${vipCfg.cur}${vipCfg.price}`;
  el('vipPer').textContent='/ '+vipCfg.period;
  el('vipState').textContent=vip?'✅ 已開通 — 多謝支持，盡情用啦！':'未開通 — 開通後解鎖全部進階功能';
  el('vipBtn').textContent=vip?'✅ VIP 使用中':'👑 立即開通 VIP';
@@ -511,6 +512,7 @@ function renderInfo(){
 }
 
 (function boot(){
+ if(window.AndroidBilling)el('vipNote').textContent='＊ Android 版：開通經 Google Play 訂閱付款，可隨時喺 Play 商店管理或取消訂閱。';
  el('regionName').textContent=`${region.zh} ${region.en}`;
  buildFlightSelects();updVipUI();setHero(region);loadSights();loadWx(true);locate(false);
 })();
