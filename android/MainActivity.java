@@ -42,10 +42,11 @@ public class MainActivity extends Activity {
     private WebView webView;
     private static final String HOST = "localhost";
     private static final int REQ_LOCATION = 1001;
-    private static final String VIP_PRODUCT_ID = "vip_monthly";
+    private static final String[] SUB_IDS = {"vip_monthly", "vip_yearly"};
+    private static final String LIFE_ID = "vip_lifetime";
 
     private BillingClient billingClient;
-    private ProductDetails vipDetails;
+    private final java.util.Map<String, ProductDetails> detailsMap = new java.util.HashMap<>();
     private boolean billingReady = false;
 
     // ---------- Google Play Billing ----------
@@ -70,7 +71,7 @@ public class MainActivity extends Activity {
             public void onBillingSetupFinished(BillingResult billingResult) {
                 if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
                     billingReady = true;
-                    queryVipProduct();
+                    queryProducts();
                     queryActivePurchases();
                 }
             }
@@ -81,39 +82,58 @@ public class MainActivity extends Activity {
         });
     }
 
-    private void queryVipProduct() {
-        QueryProductDetailsParams params = QueryProductDetailsParams.newBuilder()
-                .setProductList(ImmutableList.of(
-                        QueryProductDetailsParams.Product.newBuilder()
-                                .setProductId(VIP_PRODUCT_ID)
-                                .setProductType(BillingClient.ProductType.SUBS)
-                                .build()))
-                .build();
-        billingClient.queryProductDetailsAsync(params, (billingResult, productDetailsList) -> {
-            if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK
-                    && productDetailsList != null && !productDetailsList.isEmpty()) {
-                vipDetails = productDetailsList.get(0);
-                try {
-                    String fp = vipDetails.getSubscriptionOfferDetails().get(0)
-                            .getPricingPhases().getPricingPhaseList().get(0).getFormattedPrice();
-                    if (fp != null) {
-                        runOnUiThread(() -> webView.evaluateJavascript(
-                                "onPlayPrice('" + fp.replace("'", "") + "')", null));
+    private void queryProducts() {
+        ImmutableList.Builder<QueryProductDetailsParams.Product> subs = ImmutableList.builder();
+        for (String id : SUB_IDS) {
+            subs.add(QueryProductDetailsParams.Product.newBuilder()
+                    .setProductId(id).setProductType(BillingClient.ProductType.SUBS).build());
+        }
+        billingClient.queryProductDetailsAsync(
+                QueryProductDetailsParams.newBuilder().setProductList(subs.build()).build(),
+                (billingResult, list) -> {
+                    if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK && list != null) {
+                        for (ProductDetails pd : list) {
+                            detailsMap.put(pd.getProductId(), pd);
+                            try {
+                                pushPrice(pd.getProductId(), pd.getSubscriptionOfferDetails().get(0)
+                                        .getPricingPhases().getPricingPhaseList().get(0).getFormattedPrice());
+                            } catch (Exception ignored) {}
+                        }
                     }
-                } catch (Exception ignored) {}
-            }
-        });
+                });
+        billingClient.queryProductDetailsAsync(
+                QueryProductDetailsParams.newBuilder().setProductList(ImmutableList.of(
+                        QueryProductDetailsParams.Product.newBuilder()
+                                .setProductId(LIFE_ID).setProductType(BillingClient.ProductType.INAPP).build())).build(),
+                (billingResult, list) -> {
+                    if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK && list != null) {
+                        for (ProductDetails pd : list) {
+                            detailsMap.put(pd.getProductId(), pd);
+                            try {
+                                pushPrice(pd.getProductId(), pd.getOneTimePurchaseOfferDetails().getFormattedPrice());
+                            } catch (Exception ignored) {}
+                        }
+                    }
+                });
+    }
+
+    private void pushPrice(String pid, String fp) {
+        if (fp == null) return;
+        final String safe = fp.replace("'", "");
+        runOnUiThread(() -> webView.evaluateJavascript("onPlayPrice('" + pid + "','" + safe + "')", null));
     }
 
     private void queryActivePurchases() {
         if (billingClient == null || !billingReady) return;
-        billingClient.queryPurchasesAsync(
-                QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build(),
-                (billingResult, purchases) -> {
-                    if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) {
-                        for (Purchase p : purchases) handlePurchase(p);
-                    }
-                });
+        for (String type : new String[]{BillingClient.ProductType.SUBS, BillingClient.ProductType.INAPP}) {
+            billingClient.queryPurchasesAsync(
+                    QueryPurchasesParams.newBuilder().setProductType(type).build(),
+                    (billingResult, purchases) -> {
+                        if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) {
+                            for (Purchase p : purchases) handlePurchase(p);
+                        }
+                    });
+        }
     }
 
     private void handlePurchase(Purchase p) {
@@ -129,24 +149,25 @@ public class MainActivity extends Activity {
 
     public class BillingBridge {
         @JavascriptInterface
-        public void buyVip() {
+        public void buyVip(String productId) {
             runOnUiThread(() -> {
                 if (!billingReady || billingClient == null) {
                     jsToast("Google Play 收款未就緒，請檢查網絡後重開 app");
                     return;
                 }
-                if (vipDetails == null) {
-                    jsToast("Play Console 未建立訂閱商品 vip_monthly，或者商品未啟用");
+                ProductDetails pd = detailsMap.get(productId);
+                if (pd == null) {
+                    jsToast("Play Console 未建立呢個 VIP 商品，或者商品未啟用");
                     return;
                 }
                 try {
-                    String offerToken = vipDetails.getSubscriptionOfferDetails().get(0).getOfferToken();
+                    BillingFlowParams.ProductDetailsParams.Builder pdb =
+                            BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(pd);
+                    if (BillingClient.ProductType.SUBS.equals(pd.getProductType())) {
+                        pdb.setOfferToken(pd.getSubscriptionOfferDetails().get(0).getOfferToken());
+                    }
                     BillingFlowParams flowParams = BillingFlowParams.newBuilder()
-                            .setProductDetailsParamsList(ImmutableList.of(
-                                    BillingFlowParams.ProductDetailsParams.newBuilder()
-                                            .setProductDetails(vipDetails)
-                                            .setOfferToken(offerToken)
-                                            .build()))
+                            .setProductDetailsParamsList(ImmutableList.of(pdb.build()))
                             .build();
                     billingClient.launchBillingFlow(MainActivity.this, flowParams);
                 } catch (Exception e) {
@@ -236,6 +257,8 @@ public class MainActivity extends Activity {
 
         webView = new WebView(this);
         setContentView(webView);
+        getWindow().setStatusBarColor(0xFF0D6E63);
+        getWindow().setNavigationBarColor(0xFFF6F3EE);
 
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);

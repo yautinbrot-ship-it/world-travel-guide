@@ -53,6 +53,7 @@ unzip -q -o ../base-res.zip
 mv AndroidManifest.xml manifest/AndroidManifest.xml
 cp ../dexdir/*.dex dex/
 cp $ROOT/index.html assets/public/index.html
+if [ -d $ROOT/images ]; then cp -r $ROOT/images assets/public/; fi
 cd ..
 (cd mod && zip -q -r ../base.zip .)
 $JAVA_HOME/bin/java -jar $L/bundletool.jar build-bundle --modules=base.zip --output=worldtravel-unsigned.aab
