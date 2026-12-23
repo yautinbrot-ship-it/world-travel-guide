@@ -317,7 +317,7 @@ public class MainActivity extends Activity {
         }
 
         webView.loadUrl("https://" + HOST + "/index.html");
-        setupBilling();
+        try { setupBilling(); } catch (Throwable t) { billingReady = false; }
     }
 
     @Override
