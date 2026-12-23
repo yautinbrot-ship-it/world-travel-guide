@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>世界旅遊指南 — World Travel Guide</title>
+<style>
+:root{--bg:#f0f7fb;--card:#ffffff;--ink:#0b2a3c;--sub:#5b7a8c;--acc:#0284c7;--acc2:#0ea5e9;--gold:#f59e0b;--line:#dbe9f2;--ok:#059669;--bad:#dc2626}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:17px}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif;min-height:100dvh}
+#app{max-width:640px;margin:0 auto;padding:10px 10px 30px}
+.hdr{background:linear-gradient(135deg,#0369a1,#0ea5e9);color:#fff;border-radius:20px;padding:16px;margin-bottom:10px;box-shadow:0 6px 18px rgba(2,132,199,.3)}
+.hdr h1{font-size:1.45rem;font-weight:900;letter-spacing:.5px}
+.hdr .sub{font-size:.85rem;opacity:.92;margin-top:2px}
+.region-bar{display:flex;gap:8px;margin-top:12px}
+.region-chip{flex:1;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.55);border-radius:13px;padding:9px 12px;cursor:pointer;min-width:0}
+.region-chip .rc-t{font-size:.72rem;opacity:.85;font-weight:700}
+.region-chip .rc-v{font-size:1.08rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.loc-btn{background:#fff;color:#0369a1;border:none;border-radius:13px;padding:0 16px;font-size:.95rem;font-weight:900;cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+.tab{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 2px;text-align:center;cursor:pointer}
+.tab .ti{font-size:1.25rem;display:block}
+.tab .tt{font-size:.8rem;font-weight:900;margin-top:2px;display:block}
+.tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:17px;padding:13px;margin-bottom:10px}
+.card h3{font-size:1.02rem;font-weight:900;margin-bottom:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1.5px solid var(--line);background:#f4fafd;color:var(--ink);border-radius:12px;min-height:46px;padding:8px 14px;font-size:.92rem;font-weight:900;cursor:pointer}
+.btn-acc{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn-gold{background:var(--gold);color:#fff;border-color:var(--gold)}
+.btn:active{transform:scale(.98)}
+.place{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.place:last-child{border-bottom:none}
+.place img{width:86px;height:86px;object-fit:cover;border-radius:13px;flex-shrink:0;background:#e2e8f0}
+.place .pn{font-size:1.05rem;font-weight:900;line-height:1.3}
+.place .pd{font-size:.82rem;color:var(--sub);margin-top:3px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.place .pm{margin-top:7px;display:flex;gap:6px;flex-wrap:wrap}
+.mini{font-size:.8rem;min-height:38px;padding:5px 11px;border-radius:10px}
+.tag{display:inline-block;background:#e0f2fe;color:#0369a1;font-size:.74rem;font-weight:900;border-radius:7px;padding:2px 8px}
+input,select{width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font-size:1rem;font-weight:700;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--acc2)}
+label.fl{font-size:.82rem;font-weight:900;color:var(--sub);display:block;margin:9px 0 5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wx{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.wx .d{background:#f4fafd;border:1.5px solid var(--line);border-radius:11px;padding:8px 1px}
+.wx .dw{font-size:.72rem;font-weight:900;color:var(--sub)}
+.wx .di{font-size:1.3rem;margin:3px 0}
+.wx .dt{font-size:.74rem;font-weight:900;line-height:1.3}
+#map{height:330px;border-radius:15px;overflow:hidden;border:1.5px solid var(--line);z-index:1}
+.modal{display:none;position:fixed;inset:0;z-index:99;background:rgba(4,30,45,.55);align-items:flex-end;justify-content:center}
+.modal.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:86dvh;overflow-y:auto;border-radius:20px 20px 0 0;padding:16px 14px 26px}
+.city-it{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.city-it .cn{font-size:1.02rem;font-weight:900}
+.city-it .cc{font-size:.8rem;color:var(--sub);font-weight:700}
+.vip-hero{background:linear-gradient(135deg,#92400e,#f59e0b);color:#fff;border-radius:17px;padding:17px;margin-bottom:10px}
+.vip-hero h3{font-size:1.25rem}
+.perk{display:flex;gap:9px;padding:8px 0;border-bottom:1px solid var(--line);font-weight:700;font-size:.94rem}
+.perk:last-child{border:none}
+.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:.94rem}
+.kv:last-child{border:none}
+.kv b{font-weight:900}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0b2a3c;color:#fff;font-weight:900;font-size:.9rem;padding:11px 18px;border-radius:99px;z-index:200;display:none;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.empty{padding:26px 10px;text-align:center;color:var(--sub);font-weight:800}
+.spin{display:inline-block;width:17px;height:17px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <h1>🌍 世界旅遊指南</h1>
+    <div class="sub">World Travel Guide · 景點、導航、機票、天氣一站式</div>
+    <div class="region-bar">
+      <div class="region-chip" onclick="openRegion()">
+        <div class="rc-t">📍 而家睇緊嘅地區（撳嚟轉地區）</div>
+        <div class="rc-v" id="regionName">香港 Hong Kong</div>
+      </div>
+      <button class="loc-btn" onclick="locate(true)">🧭<br>定位</button>
+    </div>
+    <div style="font-size:.78rem;margin-top:8px;opacity:.92" id="gpsLine">未定位 — 撳「定位」即刻知你喺邊</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab on" id="tab-sights" onclick="go('sights')"><span class="ti">🏯</span><span class="tt">景點</span></div>
+    <div class="tab" id="tab-map" onclick="go('map')"><span class="ti">🗺️</span><span class="tt">地圖</span></div>
+    <div class="tab" id="tab-flights" onclick="go('flights')"><span class="ti">✈️</span><span class="tt">機票</span></div>
+    <div class="tab" id="tab-weather" onclick="go('weather')"><span class="ti">🌤️</span><span class="tt">天氣</span></div>
+    <div class="tab" id="tab-fx" onclick="go('fx')"><span class="ti">💱</span><span class="tt">匯率</span></div>
+    <div class="tab" id="tab-plan" onclick="go('plan')"><span class="ti">🧳</span><span class="tt">行程</span></div>
+    <div class="tab" id="tab-vip" onclick="go('vip')"><span class="ti">👑</span><span class="tt">VIP</span></div>
+    <div class="tab" id="tab-info" onclick="go('info')"><span class="ti">ℹ️</span><span class="tt">實用資訊</span></div>
+  </div>
+
+  <div id="view-sights">
+    <div class="card">
+      <h3>🏯 <span id="sightsTitle">香港</span> 熱門景點</h3>
+      <div id="sightsList"><div class="empty"><span class="spin"></span> 載入景點中…</div></div>
+    </div>
+  </div>
+
+  <div id="view-map" style="display:none">
+    <div class="card">
+      <h3>🗺️ 地區地圖</h3>
+      <div id="map"></div>
+      <div style="display:flex;gap:7px;margin-top:9px">
+        <button class="btn btn-acc" style="flex:1" onclick="navTo(region.lat,region.lng,region.zh)">🧭 一鍵導航去市中心</button>
+        <button class="btn" style="flex:1" onclick="centerMe()">📍 我喺邊</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-flights" style="display:none">
+    <div class="card">
+      <h3>✈️ 查詢飛機票價</h3>
+      <label class="fl">出發機場</label>
+      <select id="fFrom"></select>
+      <label class="fl">目的地機場（跟地區）</label>
+      <select id="fTo"></select>
+      <div class="grid2">
+        <div><label class="fl">出發日期</label><input type="date" id="fDep"></div>
+        <div><label class="fl">回程日期（可留空）</label><input type="date" id="fRet"></div>
+      </div>
+      <label class="fl">乘客</label>
+      <select id="fPax"><option value="1">1 位</option><option value="2">2 位</option><option value="3">3 位</option><option value="4">4 位</option></select>
+      <button class="btn btn-acc" style="width:100%;margin-top:13px;min-height:54px;font-size:1.02rem" onclick="searchFlights()">🔍 查即時票價（Google Flights）</button>
+      <button class="btn" style="width:100%;margin-top:8px" onclick="searchFlightsSky()">🔍 用 Skyscanner 比較</button>
+      <p style="font-size:.8rem;color:var(--sub);margin-top:9px;line-height:1.5">票價每分鐘都變，撳上面掣會帶你去睇**即時最平票價**同直接訂票。我哋唔會額外收手續費。</p>
+    </div>
+  </div>
+
+  <div id="view-weather" style="display:none">
+    <div class="card">
+      <h3>🌤️ <span id="wxTitle">當地</span> 未來 7 日天氣</h3>
+      <div id="wxBox"><div class="empty"><span class="spin"></span> 載入天氣中…</div></div>
+    </div>
+  </div>
+
+  <div id="view-fx" style="display:none">
+    <div class="card">
+      <h3>💱 匯率換算 <span class="tag" id="fxVipTag" style="display:none">VIP 已開通</span></h3>
+      <div id="fxLock"></div>
+      <div id="fxBody">
+        <label class="fl">金額</label>
+        <input type="number" id="fxAmt" value="100" oninput="calcFx()">
+        <div class="grid2">
+          <div><label class="fl">由</label><select id="fxFrom" onchange="calcFx()"></select></div>
+          <div><label class="fl">去</label><select id="fxTo" onchange="calcFx()"></select></div>
+        </div>
+        <div style="font-size:1.35rem;font-weight:900;margin-top:13px;color:var(--acc)" id="fxOut">—</div>
+        <div style="font-size:.78rem;color:var(--sub);margin-top:4px" id="fxRate"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-plan" style="display:none">
+    <div class="card">
+      <h3>🧳 我嘅行程</h3>
+      <div id="planLock"></div>
+      <div id="planList"></div>
+    </div>
+  </div>
+
+  <div id="view-vip" style="display:none">
+    <div class="vip-hero">
+      <h3>👑 VIP 會員</h3>
+      <div style="font-size:.9rem;margin-top:4px;opacity:.95" id="vipState">未開通 — 開通後解鎖全部進階功能</div>
+      <div style="font-size:1.5rem;font-weight:900;margin-top:9px" id="vipPrice">HK$38 / 月</div>
+    </div>
+    <div class="card">
+      <h3>VIP 專享功能</h3>
+      <div class="perk">🧳 <span><b>行程規劃</b> — 收藏景點、排自己嘅旅程，一鍵導航逐個去</span></div>
+      <div class="perk">💱 <span><b>匯率換算器</b> — 即時匯率，旅行洗費心中有數</span></div>
+      <div class="perk">🌦️ <span><b>逐小時天氣</b> — 出門前睇清楚幾點落雨</span></div>
+      <div class="perk">📌 <span><b>離線收藏</b> — 景點資料存喺手機，冇網絡都睇到</span></div>
+      <button class="btn btn-gold" style="width:100%;margin-top:12px;min-height:54px;font-size:1.02rem" id="vipBtn" onclick="buyVip()">👑 立即開通 VIP</button>
+      <p style="font-size:.78rem;color:var(--sub);margin-top:8px;line-height:1.5">＊ 現為試用版：撳開通即示範啟用。正式上架 Google Play 後會改用 Google Play 訂閱收費。</p>
+    </div>
+    <div class="card">
+      <h3>⚙️ VIP 收費設定（店主專用）</h3>
+      <div class="grid2">
+        <div><label class="fl">價錢</label><input type="number" id="setPrice" min="0" step="1"></div>
+        <div><label class="fl">貨幣</label>
+          <select id="setCur"><option>HK$</option><option>US$</option><option>¥</option><option>€</option><option>£</option></select></div>
+      </div>
+      <label class="fl">收費週期</label>
+      <select id="setPeriod"><option value="月">每月</option><option value="年">每年</option><option value="次">一次性</option></select>
+      <button class="btn btn-acc" style="width:100%;margin-top:12px" onclick="saveVipCfg()">💾 儲存收費設定</button>
+    </div>
+  </div>
+
+  <div id="view-info" style="display:none">
+    <div class="card">
+      <h3>ℹ️ <span id="infoTitle">地區</span> 實用資訊</h3>
+      <div id="infoBox"></div>
+      <button class="btn btn-acc" style="width:100%;margin-top:10px" onclick="navTo(region.lat,region.lng,region.zh)">🧭 一鍵導航去市中心</button>
+    </div>
+  </div>
+
+  <div style="text-align:center;font-size:.74rem;color:var(--sub);padding:6px">世界旅遊指南 v1.0 · 景點資料：Wikipedia · 天氣：Open-Meteo · 地圖：OpenStreetMap</div>
+</div>
+
+<div class="modal" id="regionModal">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="font-size:1.15rem">🌍 選擇地區</b>
+      <button class="btn mini" onclick="closeRegion()">✕ 關閉</button>
+    </div>
+    <button class="btn btn-acc" style="width:100%;margin:11px 0" onclick="useMyLocation()">🧭 用我而家嘅位置（最近城市）</button>
+    <input id="citySearch" placeholder="搜尋任何地方：城市、國家、景點…" oninput="renderCities()">
+    <div id="customHit" style="margin-top:6px"></div>
+    <div id="cityList" style="margin-top:4px"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const el=id=>document.getElementById(id);
+const CITIES=[
+ {zh:'香港',en:'Hong Kong',ct:'中國',lat:22.3193,lng:114.1694,ap:'HKG',cur:'HKD',tz:'Asia/Hong_Kong',em:'999'},
+ {zh:'澳門',en:'Macau',ct:'中國',lat:22.1987,lng:113.5439,ap:'MFM',cur:'MOP',tz:'Asia/Macau',em:'999'},
+ {zh:'台北',en:'Taipei',ct:'台灣',lat:25.033,lng:121.5654,ap:'TPE',cur:'TWD',tz:'Asia/Taipei',em:'110'},
+ {zh:'高雄',en:'Kaohsiung',ct:'台灣',lat:22.6273,lng:120.3014,ap:'KHH',cur:'TWD',tz:'Asia/Taipei',em:'110'},
+ {zh:'東京',en:'Tokyo',ct:'日本',lat:35.6762,lng:139.6503,ap:'HND',cur:'JPY',tz:'Asia/Tokyo',em:'110'},
+ {zh:'大阪',en:'Osaka',ct:'日本',lat:34.6937,lng:135.5023,ap:'KIX',cur:'JPY',tz:'Asia/Tokyo',em:'110'},
+ {zh:'京都',en:'Kyoto',ct:'日本',lat:35.0116,lng:135.7681,ap:'KIX',cur:'JPY',tz:'Asia/Tokyo',em:'110'},
+ {zh:'札幌',en:'Sapporo',ct:'日本',lat:43.0618,lng:141.3545,ap:'CTS',cur:'JPY',tz:'Asia/Tokyo',em:'110'},
+ {zh:'沖繩',en:'Okinawa',ct:'日本',lat:26.2124,lng:127.6809,ap:'OKA',cur:'JPY',tz:'Asia/Tokyo',em:'110'},
+ {zh:'首爾',en:'Seoul',ct:'南韓',lat:37.5665,lng:126.978,ap:'ICN',cur:'KRW',tz:'Asia/Seoul',em:'112'},
+ {zh:'釜山',en:'Busan',ct:'南韓',lat:35.1796,lng:129.0756,ap:'PUS',cur:'KRW',tz:'Asia/Seoul',em:'112'},
+ {zh:'曼谷',en:'Bangkok',ct:'泰國',lat:13.7563,lng:100.5018,ap:'BKK',cur:'THB',tz:'Asia/Bangkok',em:'191'},
+ {zh:'清邁',en:'Chiang Mai',ct:'泰國',lat:18.7883,lng:98.9853,ap:'CNX',cur:'THB',tz:'Asia/Bangkok',em:'191'},
+ {zh:'布吉',en:'Phuket',ct:'泰國',lat:7.8804,lng:98.3923,ap:'HKT',cur:'THB',tz:'Asia/Bangkok',em:'191'},
+ {zh:'新加坡',en:'Singapore',ct:'新加坡',lat:1.3521,lng:103.8198,ap:'SIN',cur:'SGD',tz:'Asia/Singapore',em:'999'},
+ {zh:'吉隆坡',en:'Kuala Lumpur',ct:'馬來西亞',lat:3.139,lng:101.6869,ap:'KUL',cur:'MYR',tz:'Asia/Kuala_Lumpur',em:'999'},
+ {zh:'峴港',en:'Da Nang',ct:'越南',lat:16.0544,lng:108.2022,ap:'DAD',cur:'VND',tz:'Asia/Ho_Chi_Minh',em:'113'},
+ {zh:'河內',en:'Hanoi',ct:'越南',lat:21.0278,lng:105.8342,ap:'HAN',cur:'VND',tz:'Asia/Ho_Chi_Minh',em:'113'},
+ {zh:'胡志明市',en:'Ho Chi Minh City',ct:'越南',lat:10.8231,lng:106.6297,ap:'SGN',cur:'VND',tz:'Asia/Ho_Chi_Minh',em:'113'},
+ {zh:'峇里島',en:'Bali',ct:'印尼',lat:-8.4095,lng:115.1889,ap:'DPS',cur:'IDR',tz:'Asia/Makassar',em:'112'},
+ {zh:'馬尼拉',en:'Manila',ct:'菲律賓',lat:14.5995,lng:120.9842,ap:'MNL',cur:'PHP',tz:'Asia/Manila',em:'911'},
+ {zh:'北京',en:'Beijing',ct:'中國',lat:39.9042,lng:116.4074,ap:'PEK',cur:'CNY',tz:'Asia/Shanghai',em:'110'},
+ {zh:'上海',en:'Shanghai',ct:'中國',lat:31.2304,lng:121.4737,ap:'PVG',cur:'CNY',tz:'Asia/Shanghai',em:'110'},
+ {zh:'廣州',en:'Guangzhou',ct:'中國',lat:23.1291,lng:113.2644,ap:'CAN',cur:'CNY',tz:'Asia/Shanghai',em:'110'},
+ {zh:'深圳',en:'Shenzhen',ct:'中國',lat:22.5455,lng:114.0577,ap:'SZX',cur:'CNY',tz:'Asia/Shanghai',em:'110'},
+ {zh:'成都',en:'Chengdu',ct:'中國',lat:30.5728,lng:104.0668,ap:'TFU',cur:'CNY',tz:'Asia/Shanghai',em:'110'},
+ {zh:'西安',en:'Xian',ct:'中國',lat:34.3416,lng:108.9398,ap:'XIY',cur:'CNY',tz:'Asia/Shanghai',em:'110'},
+ {zh:'悉尼',en:'Sydney',ct:'澳洲',lat:-33.8688,lng:151.2093,ap:'SYD',cur:'AUD',tz:'Australia/Sydney',em:'000'},
+ {zh:'墨爾本',en:'Melbourne',ct:'澳洲',lat:-37.8136,lng:144.9631,ap:'MEL',cur:'AUD',tz:'Australia/Melbourne',em:'000'},
+ {zh:'奧克蘭',en:'Auckland',ct:'紐西蘭',lat:-36.8485,lng:174.7633,ap:'AKL',cur:'NZD',tz:'Pacific/Auckland',em:'111'},
+ {zh:'倫敦',en:'London',ct:'英國',lat:51.5074,lng:-0.1278,ap:'LHR',cur:'GBP',tz:'Europe/London',em:'999'},
+ {zh:'巴黎',en:'Paris',ct:'法國',lat:48.8566,lng:2.3522,ap:'CDG',cur:'EUR',tz:'Europe/Paris',em:'112'},
+ {zh:'羅馬',en:'Rome',ct:'意大利',lat:41.9028,lng:12.4964,ap:'FCO',cur:'EUR',tz:'Europe/Rome',em:'112'},
+ {zh:'巴塞隆拿',en:'Barcelona',ct:'西班牙',lat:41.3874,lng:2.1686,ap:'BCN',cur:'EUR',tz:'Europe/Madrid',em:'112'},
+ {zh:'阿姆斯特丹',en:'Amsterdam',ct:'荷蘭',lat:52.3676,lng:4.9041,ap:'AMS',cur:'EUR',tz:'Europe/Amsterdam',em:'112'},
+ {zh:'蘇黎世',en:'Zurich',ct:'瑞士',lat:47.3769,lng:8.5417,ap:'ZRH',cur:'CHF',tz:'Europe/Zurich',em:'112'},
+ {zh:'維也納',en:'Vienna',ct:'奧地利',lat:48.2082,lng:16.3738,ap:'VIE',cur:'EUR',tz:'Europe/Vienna',em:'112'},
+ {zh:'布拉格',en:'Prague',ct:'捷克',lat:50.0755,lng:14.4378,ap:'PRG',cur:'CZK',tz:'Europe/Prague',em:'112'},
+ {zh:'伊斯坦堡',en:'Istanbul',ct:'土耳其',lat:41.0082,lng:28.9784,ap:'IST',cur:'TRY',tz:'Europe/Istanbul',em:'112'},
+ {zh:'杜拜',en:'Dubai',ct:'阿聯酋',lat:25.2048,lng:55.2708,ap:'DXB',cur:'AED',tz:'Asia/Dubai',em:'999'},
+ {zh:'紐約',en:'New York',ct:'美國',lat:40.7128,lng:-74.006,ap:'JFK',cur:'USD',tz:'America/New_York',em:'911'},
+ {zh:'洛杉磯',en:'Los Angeles',ct:'美國',lat:34.0522,lng:-118.2437,ap:'LAX',cur:'USD',tz:'America/Los_Angeles',em:'911'},
+ {zh:'三藩市',en:'San Francisco',ct:'美國',lat:37.7749,lng:-122.4194,ap:'SFO',cur:'USD',tz:'America/Los_Angeles',em:'911'},
+ {zh:'夏威夷',en:'Honolulu',ct:'美國',lat:21.3099,lng:-157.8581,ap:'HNL',cur:'USD',tz:'Pacific/Honolulu',em:'911'},
+ {zh:'溫哥華',en:'Vancouver',ct:'加拿大',lat:49.2827,lng:-123.1207,ap:'YVR',cur:'CAD',tz:'America/Vancouver',em:'911'},
+ {zh:'多倫多',en:'Toronto',ct:'加拿大',lat:43.6532,lng:-79.3832,ap:'YYZ',cur:'CAD',tz:'America/Toronto',em:'911'},
+ {zh:'開羅',en:'Cairo',ct:'埃及',lat:30.0444,lng:31.2357,ap:'CAI',cur:'EGP',tz:'Africa/Cairo',em:'122'},
+ {zh:'開普敦',en:'Cape Town',ct:'南非',lat:-33.9249,lng:18.4241,ap:'CPT',cur:'ZAR',tz:'Africa/Johannesburg',em:'10111'},
+ {zh:'里約熱內盧',en:'Rio de Janeiro',ct:'巴西',lat:-22.9068,lng:-43.1729,ap:'GIG',cur:'BRL',tz:'America/Sao_Paulo',em:'190'}
+];
+const CURS=['HKD','USD','CNY','JPY','KRW','TWD','THB','SGD','EUR','GBP','AUD','NZD','CAD','CHF','MYR','VND','IDR','PHP','MOP','AED','CZK','TRY','EGP','ZAR','BRL'];
+let region=CITIES[0],userPos=null,places=[],map=null,markers=[],lfOk=false;
+let plan=[],vip=false,vipCfg={price:38,cur:'HK$',period:'月'};
+try{const r=JSON.parse(localStorage.getItem('wtg_region')||'null');if(r)region=r;
+ plan=JSON.parse(localStorage.getItem('wtg_plan')||'[]');
+ vip=localStorage.getItem('wtg_vip')==='1';
+ const vc=JSON.parse(localStorage.getItem('wtg_vipcfg')||'null');if(vc)vipCfg=vc;}catch(e){}
+
+const distM=(a,b,c,d)=>{if(!a||!c)return 1e9;const p=Math.PI/180,x=Math.sin((c-a)*p/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin((d-b)*p/2)**2;return 12742000*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))};
+const fmtD=m=>m>=1000?(m/1000).toFixed(1)+' 公里':Math.round(m)+' 米';
+function toast(t){el('toast').textContent=t;el('toast').style.display='block';setTimeout(()=>el('toast').style.display='none',2400)}
+function ext(u){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+function navTo(lat,lng,name){ext(`https://www.google.com/maps/dir/?api=1${userPos?`&origin=${userPos.lat},${userPos.lng}`:''}&destination=${lat},${lng}&travelmode=transit`)}
+async function jget(u,ms=10000){try{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);const r=await fetch(u,{signal:c.signal});clearTimeout(t);return r.ok?await r.json():null}catch(e){return null}}
+
+function go(v){
+ ['sights','map','flights','weather','fx','plan','vip','info'].forEach(x=>{el('view-'+x).style.display=x===v?'block':'none';el('tab-'+x).classList.toggle('on',x===v)});
+ if(v==='map')initMap();
+ if(v==='weather')loadWx();
+ if(v==='fx')loadFx();
+ if(v==='plan')renderPlan();
+ if(v==='info')renderInfo();
+ window.scrollTo(0,0);
+}
+
+function setRegion(c,quiet){
+ region=c;try{localStorage.setItem('wtg_region',JSON.stringify(c))}catch(e){}
+ el('regionName').textContent=`${c.zh} ${c.en}`;
+ el('sightsTitle').textContent=c.zh;el('wxTitle').textContent=c.zh;el('infoTitle').textContent=c.zh;
+ buildFlightSelects();loadSights();loadWx();renderInfo();
+ if(map){map.setView([c.lat,c.lng],12);drawMarkers()}
+ if(!quiet)toast(`已轉去 ${c.zh} ${c.en}`);
+}
+function openRegion(){el('regionModal').classList.add('show');renderCities()}
+function closeRegion(){el('regionModal').classList.remove('show')}
+function renderCities(){
+ const q=el('citySearch').value.trim().toLowerCase();
+ const list=CITIES.filter(c=>!q||c.zh.includes(q)||c.en.toLowerCase().includes(q)||c.ct.includes(q));
+ el('cityList').innerHTML=list.map(c=>`<div class="city-it" onclick='setRegion(${JSON.stringify(c)});closeRegion()'><div><div class="cn">${c.zh} ${c.en}</div><div class="cc">${c.ct} · 機場 ${c.ap}</div></div><span class="tag">${c.cur}</span></div>`).join('')||'<div class="empty">清單冇呢個地方 — 試下用下面搜尋任意地點</div>';
+ el('customHit').innerHTML=q?`<button class="btn" style="width:100%" onclick="searchAnywhere()">🔍 搜尋「${el('citySearch').value.trim()}」— 任何世界地點</button>`:'';
+}
+async function searchAnywhere(){
+ const q=el('citySearch').value.trim();if(!q)return;
+ el('customHit').innerHTML='<div class="empty"><span class="spin"></span> 搜尋中…</div>';
+ const d=await jget(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=zh&q=${encodeURIComponent(q)}`);
+ if(!d||!d.length){el('customHit').innerHTML='<div class="empty">搵唔到，試下打英文名或者城市名</div>';return}
+ const p=d[0],near=nearestCity(+p.lat,+p.lon);
+ setRegion({zh:p.display_name.split(',')[0],en:p.display_name.split(',').slice(0,2).join(','),ct:'自訂地點',lat:+p.lat,lng:+p.lon,ap:near.ap,cur:near.cur,tz:near.tz,em:near.em});
+ closeRegion();
+}
+function nearestCity(lat,lng){let b=CITIES[0],bd=1e18;CITIES.forEach(c=>{const d=distM(lat,lng,c.lat,c.lng);if(d<bd){bd=d;b=c}});return b}
+function useMyLocation(){
+ if(!userPos){locate(false);toast('定位中…定位好再撳多次');return}
+ const c=nearestCity(userPos.lat,userPos.lng);setRegion(c);closeRegion();
+}
+function locate(manual){
+ if(!navigator.geolocation){if(manual)toast('呢部裝置冇定位功能');return}
+ navigator.geolocation.getCurrentPosition(p=>{
+   userPos={lat:p.coords.latitude,lng:p.coords.longitude};
+   const c=nearestCity(userPos.lat,userPos.lng);
+   el('gpsLine').textContent=`🧭 已定位：你喺 ${c.zh} 附近（${c.ct}）`;
+   drawMarkers();if(manual)toast(`你喺 ${c.zh} 附近`);
+ },()=>{if(manual)toast('攞唔到定位，請檢查手機定位權限')},{timeout:8000,maximumAge:120000});
+}
+
+async function loadSights(){
+ el('sightsList').innerHTML='<div class="empty"><span class="spin"></span> 載入景點中…</div>';
+ const u=`https://en.wikipedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${region.lat}|${region.lng}&ggsradius=10000&ggslimit=24&prop=pageimages|extracts&exintro&explaintext=1&pithumbsize=400&format=json&origin=*`;
+ const d=await jget(u,12000);
+ places=[];
+ if(d&&d.query&&d.query.pages){
+   places=Object.values(d.query.pages).filter(p=>p.coordinates).map(p=>({t:p.title,x:(p.extract||'').slice(0,150),img:p.thumbnail?p.thumbnail.source:'',lat:p.coordinates[0].lat,lng:p.coordinates[0].lon}));
+ }
+ if(!places.length){el('sightsList').innerHTML='<div class="empty">呢區暫時搵唔到景點資料，試下轉去大城市</div>';drawMarkers();return}
+ el('sightsList').innerHTML=places.map((p,i)=>{
+   const dd=userPos?distM(userPos.lat,userPos.lng,p.lat,p.lng):distM(region.lat,region.lng,p.lat,p.lng);
+   return `<div class="place">
+     ${p.img?`<img src="${p.img}" alt="">`:`<img src="" style="display:none">`}
+     <div style="flex:1;min-width:0">
+       <div class="pn">${p.t}</div>
+       <div class="pd">${p.x||'當地知名景點'}</div>
+       <div class="pm">
+         <button class="btn btn-acc mini" onclick="navTo(${p.lat},${p.lng},'')">🧭 一鍵導航</button>
+         <button class="btn mini" onclick="addPlan(${i})">⭐ 加入行程</button>
+         <span class="tag">📍 ${fmtD(dd)}</span>
+       </div>
+     </div></div>`}).join('');
+ drawMarkers();
+}
+function loadLf(cb){
+ if(window.L){cb();return}
+ if(!lfOk){lfOk=true;
+  const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(l);
+  const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';document.head.appendChild(s);}
+ const iv=setInterval(()=>{if(window.L){clearInterval(iv);cb()}},120);
+}
+function initMap(){
+ loadLf(()=>setTimeout(()=>{
+  if(!map){map=L.map('map').setView([region.lat,region.lng],12);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map)}
+  map.invalidateSize();drawMarkers();
+ },60));
+}
+function drawMarkers(){
+ if(!map||!window.L)return;
+ markers.forEach(m=>map.removeLayer(m));markers=[];
+ places.forEach(p=>{const m=L.marker([p.lat,p.lng]).addTo(map).bindPopup(`<b>${p.t}</b>`);markers.push(m)});
+ if(userPos){const m=L.circleMarker([userPos.lat,userPos.lng],{radius:8,color:'#0284c7',fillColor:'#38bdf8',fillOpacity:.9}).addTo(map).bindPopup('你喺呢度');markers.push(m)}
+}
+function centerMe(){if(userPos&&map){map.setView([userPos.lat,userPos.lng],13)}else{locate(true);toast('定位中，定位好再撳')}}
+</script>
+
+<script>
+function buildFlightSelects(){
+ const opts=CITIES.map(c=>`<option value="${c.ap}">${c.zh} ${c.en} (${c.ap})</option>`).join('');
+ el('fFrom').innerHTML=opts;el('fTo').innerHTML=opts;
+ const nearA=userPos?nearestCity(userPos.lat,userPos.lng).ap:'HKG';
+ el('fFrom').value=nearA;el('fTo').value=region.ap||'HKG';
+ if(el('fFrom').value===el('fTo').value)el('fFrom').value='HKG';
+ const t=new Date(Date.now()+14*864e5),iso=t.toISOString().slice(0,10);
+ if(!el('fDep').value)el('fDep').value=iso;
+}
+function searchFlights(){
+ const f=el('fFrom').value,t=el('fTo').value,d=el('fDep').value||new Date().toISOString().slice(0,10),r=el('fRet').value,p=el('fPax').value;
+ let q=`Flights from ${f} to ${t} on ${d}`;if(r)q+=` returning ${r}`;
+ ext(`https://www.google.com/travel/flights?q=${encodeURIComponent(q)}&curr=HKD`);
+ toast('已開 Google Flights 睇即時票價');
+}
+function searchFlightsSky(){
+ const f=el('fFrom').value.toLowerCase(),t=el('fTo').value.toLowerCase(),d=(el('fDep').value||'').replaceAll('-','').slice(2),r=(el('fRet').value||'').replaceAll('-','').slice(2);
+ ext(`https://www.skyscanner.com.hk/transport/flights/${f}/${t}/${d}/${r?r+'/':''}`);
+ toast('已開 Skyscanner 比較票價');
+}
+
+const WXM={0:'☀️ 晴天',1:'🌤️ 大致晴',2:'⛅ 多雲',3:'☁️ 陰天',45:'🌫️ 霧',48:'🌫️ 霧',51:'🌦️ 毛毛雨',53:'🌦️ 毛毛雨',55:'🌦️ 毛毛雨',61:'🌧️ 落雨',63:'🌧️ 落雨',65:'🌧️ 大雨',71:'🌨️ 落雪',73:'🌨️ 落雪',75:'🌨️ 大雪',80:'🌦️ 驟雨',81:'🌦️ 驟雨',82:'⛈️ 暴雨',95:'⛈️ 雷暴',96:'⛈️ 雷暴冰雹',99:'⛈️ 雷暴冰雹'};
+async function loadWx(){
+ if(el('view-weather').style.display==='none')return;
+ el('wxBox').innerHTML='<div class="empty"><span class="spin"></span> 載入天氣中…</div>';
+ const d=await jget(`https://api.open-meteo.com/v1/forecast?latitude=${region.lat}&longitude=${region.lng}&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7`);
+ if(!d||!d.daily){el('wxBox').innerHTML='<div class="empty">天氣資料暫時攞唔到</div>';return}
+ const days=['日','一','二','三','四','五','六'];
+ el('wxBox').innerHTML='<div class="wx">'+d.daily.time.map((t,i)=>{
+   const dt=new Date(t+'T12:00:00');
+   return `<div class="d"><div class="dw">${i===0?'今日':'週'+days[dt.getDay()]}</div><div class="di">${(WXM[d.daily.weather_code[i]]||'🌤️').split(' ')[0]}</div><div class="dt">${Math.round(d.daily.temperature_2m_max[i])}°<br>${Math.round(d.daily.temperature_2m_min[i])}°</div></div>`}).join('')+'</div>'+
+   `<div style="font-size:.84rem;color:var(--sub);margin-top:9px">${region.zh}今日：${WXM[d.daily.weather_code[0]]||''}，${Math.round(d.daily.temperature_2m_min[0])}–${Math.round(d.daily.temperature_2m_max[0])}°C</div>`;
+}
+
+let fxRates=null;
+async function loadFx(){
+ el('fxVipTag').style.display=vip?'inline-block':'none';
+ el('fxLock').innerHTML=vip?'':`<div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;padding:11px;margin-bottom:10px;font-weight:800;font-size:.92rem">👑 匯率換算係 VIP 功能 <button class="btn btn-gold mini" style="float:right" onclick="go('vip')">去開通</button></div>`;
+ el('fxBody').style.opacity=vip?'1':'.45';el('fxBody').style.pointerEvents=vip?'auto':'none';
+ if(!el('fxFrom').options.length){const o=CURS.map(c=>`<option>${c}</option>`).join('');el('fxFrom').innerHTML=o;el('fxTo').innerHTML=o;el('fxFrom').value='HKD';el('fxTo').value=region.cur||'USD'}
+ const d=await jget('https://open.er-api.com/v6/latest/USD');if(d&&d.rates)fxRates=d.rates;
+ calcFx();
+}
+function calcFx(){
+ if(!fxRates){el('fxOut').textContent='匯率載入中…';return}
+ const a=parseFloat(el('fxAmt').value)||0,f=el('fxFrom').value,t=el('fxTo').value;
+ const v=a/fxRates[f]*fxRates[t];
+ el('fxOut').textContent=`${a.toLocaleString()} ${f} = ${v.toLocaleString(undefined,{maximumFractionDigits:2})} ${t}`;
+ el('fxRate').textContent=`1 ${f} ≈ ${(fxRates[t]/fxRates[f]).toFixed(4)} ${t} · 即時匯率（open.er-api.com）`;
+}
+
+function addPlan(i){
+ if(!vip){toast('👑 加入行程係 VIP 功能，去 VIP 頁開通啦');go('vip');return}
+ const p=places[i];if(!p)return;
+ if(plan.some(x=>x.t===p.t)){toast('已經喺行程入面');return}
+ plan.push(p);try{localStorage.setItem('wtg_plan',JSON.stringify(plan))}catch(e){}
+ toast(`已加入行程：${p.t}`);
+}
+function renderPlan(){
+ el('planLock').innerHTML=vip?'':`<div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;padding:11px;margin-bottom:10px;font-weight:800;font-size:.92rem">👑 行程規劃係 VIP 功能 <button class="btn btn-gold mini" style="float:right" onclick="go('vip')">去開通</button></div>`;
+ el('planList').innerHTML=plan.length?plan.map((p,i)=>`<div class="place"><div style="flex:1;min-width:0"><div class="pn">${i+1}. ${p.t}</div><div class="pd">${p.x||''}</div><div class="pm"><button class="btn btn-acc mini" onclick="navTo(${p.lat},${p.lng},'')">🧭 一鍵導航</button><button class="btn mini" onclick="plan.splice(${i},1);localStorage.setItem('wtg_plan',JSON.stringify(plan));renderPlan()">🗑️ 移除</button></div></div></div>`).join(''):'<div class="empty">未有行程 — 去「景點」撳 ⭐ 加入行程</div>';
+}
+
+function updVipUI(){
+ el('vipPrice').textContent=`${vipCfg.cur}${vipCfg.price} / ${vipCfg.period}`;
+ el('vipState').textContent=vip?'✅ 已開通 — 多謝支持，盡情用啦！':'未開通 — 開通後解鎖全部進階功能';
+ el('vipBtn').textContent=vip?'✅ VIP 使用中':'👑 立即開通 VIP';
+ el('setPrice').value=vipCfg.price;el('setCur').value=vipCfg.cur;el('setPeriod').value=vipCfg.period;
+}
+function buyVip(){
+ if(vip){toast('你已經係 VIP 喇');return}
+ vip=true;try{localStorage.setItem('wtg_vip','1')}catch(e){}
+ updVipUI();toast(`🎉 VIP 已開通（${vipCfg.cur}${vipCfg.price}/${vipCfg.period} · 試用版示範啟用）`);
+}
+function saveVipCfg(){
+ vipCfg={price:Math.max(0,+el('setPrice').value||0),cur:el('setCur').value,period:el('setPeriod').value};
+ try{localStorage.setItem('wtg_vipcfg',JSON.stringify(vipCfg))}catch(e){}
+ updVipUI();toast('✅ VIP 收費設定已儲存');
+}
+
+function renderInfo(){
+ if(el('view-info').style.display==='none'&&!el('infoBox').innerHTML){}
+ let lt='—';try{lt=new Intl.DateTimeFormat('zh-HK',{hour:'2-digit',minute:'2-digit',weekday:'short',timeZone:region.tz}).format(new Date())}catch(e){}
+ const rows=[
+  ['🌍 國家／地區',region.ct],['🏙️ 城市',`${region.zh} ${region.en}`],
+  ['🕐 當地時間',lt+'（'+region.tz.replace('_',' ')+'）'],
+  ['💰 貨幣',region.cur],['✈️ 主要機場',region.ap],
+  ['🚨 緊急電話',region.em],['📍 座標',`${region.lat.toFixed(3)}, ${region.lng.toFixed(3)}`]
+ ];
+ el('infoBox').innerHTML=rows.map(r=>`<div class="kv"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+}
+
+(function boot(){
+ el('regionName').textContent=`${region.zh} ${region.en}`;
+ el('sightsTitle').textContent=region.zh;el('wxTitle').textContent=region.zh;el('infoTitle').textContent=region.zh;
+ buildFlightSelects();updVipUI();loadSights();locate(false);
+})();
+</script>
+</body>
+</html>
