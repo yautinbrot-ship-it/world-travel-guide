@@ -252,10 +252,10 @@ public class MainActivity extends Activity {
     // ---------- WebView ----------
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
+    private void realStart() {
+        stage("realStart-enter");
         webView = new WebView(this);
+        stage("webview-created");
         setContentView(webView);
         getWindow().setStatusBarColor(0xFF0D6E63);
         getWindow().setNavigationBarColor(0xFFF6F3EE);
@@ -316,8 +316,103 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
         }
 
+        stage("clients-set");
         webView.loadUrl("https://" + HOST + "/index.html");
+        stage("loadUrl-called");
         try { setupBilling(); } catch (Throwable t) { billingReady = false; }
+        stage("realStart-complete");
+    }
+
+    // ---------- Startup diagnostics (v1.3.1) ----------
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        installCrashLogger();
+        stage("boot");
+        String prev = readDiagFile("diag-crash.txt");
+        if (prev != null && prev.length() > 0) {
+            String stages = readDiagFile("diag-stage.txt");
+            try {
+                new java.io.File(diagDir(), "diag-crash.txt").delete();
+                new java.io.File(diagDir(), "diag-stage.txt").delete();
+            } catch (Throwable ignored) {}
+            showDiagScreen("上次啟動出錯（請影低呢版畀我）：\n\n" + prev
+                    + "\n\n--- 進度 ---\n" + stages);
+            return;
+        }
+        try {
+            realStart();
+        } catch (Throwable t) {
+            writeDiagFile("diag-crash.txt", stackOf(t));
+            showDiagScreen("啟動即刻出錯（請影低呢版畀我）：\n\n" + stackOf(t)
+                    + "\n\n--- 進度 ---\n" + readDiagFile("diag-stage.txt"));
+        }
+    }
+
+    private void showDiagScreen(String text) {
+        try {
+            android.widget.TextView tv = new android.widget.TextView(this);
+            tv.setText(text);
+            tv.setTextSize(11);
+            android.widget.ScrollView sv = new android.widget.ScrollView(this);
+            sv.addView(tv);
+            setContentView(sv);
+        } catch (Throwable ignored) {}
+    }
+
+    private String stackOf(Throwable t) {
+        java.io.StringWriter sw = new java.io.StringWriter();
+        t.printStackTrace(new java.io.PrintWriter(sw));
+        return sw.toString();
+    }
+
+    private void installCrashLogger() {
+        final Thread.UncaughtExceptionHandler prevHandler = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, t) -> {
+            try { writeDiagFile("diag-crash.txt", stackOf(t)); } catch (Throwable ignored) {}
+            if (prevHandler != null) prevHandler.uncaughtException(thread, t);
+        });
+    }
+
+    private java.io.File diagDir() {
+        java.io.File d = getExternalFilesDir(null);
+        return d != null ? d : getFilesDir();
+    }
+
+    private void stage(String s) {
+        try {
+            java.io.File f = new java.io.File(diagDir(), "diag-stage.txt");
+            java.io.FileWriter w = new java.io.FileWriter(f, true);
+            w.write(s + "\n");
+            w.close();
+        } catch (Throwable ignored) {}
+    }
+
+    private void writeDiagFile(String name, String content) {
+        java.io.File f = new java.io.File(diagDir(), name);
+        java.io.FileWriter w = null;
+        try {
+            w = new java.io.FileWriter(f, false);
+            w.write(content);
+        } catch (Throwable ignored) {
+        } finally {
+            if (w != null) try { w.close(); } catch (Throwable ignored) {}
+        }
+    }
+
+    private String readDiagFile(String name) {
+        try {
+            java.io.File f = new java.io.File(diagDir(), name);
+            if (!f.exists()) return null;
+            java.io.FileInputStream in = new java.io.FileInputStream(f);
+            byte[] buf = new byte[(int) f.length()];
+            int n = in.read(buf);
+            in.close();
+            return n > 0 ? new String(buf, 0, n, "UTF-8") : "";
+        } catch (Throwable e) {
+            return null;
+        }
     }
 
     @Override
