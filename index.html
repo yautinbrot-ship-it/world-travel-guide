@@ -307,6 +307,26 @@ label.fl{font-size:.78rem;font-weight:700;color:var(--sub);display:block;margin:
   </div>
 </div>
 
+<div class="modal" id="navModal">
+  <div class="sheet">
+    <b style="font-size:1.15rem" data-i="navTitle">選擇導航</b>
+    <div id="navOpts"></div>
+    <button class="btn" style="width:100%;margin-top:12px" onclick="closeNav()"><span data-i="close">關閉</span></button>
+  </div>
+</div>
+
+<button id="lemonFab" onclick="openLemon()" style="position:fixed;right:16px;bottom:22px;z-index:80;width:60px;height:60px;border-radius:50%;border:2px solid #fff;background:linear-gradient(145deg,#f7d038,#f0b429);font-size:1.65rem;box-shadow:0 8px 22px rgba(0,0,0,.25);cursor:pointer" title="小檸檬">🍋</button>
+
+<div class="modal" id="lemonModal">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="font-size:1.18rem">🍋 <span data-i="lemonTitle">小檸檬 · 行程助手</span></b>
+      <button class="btn" style="min-height:38px;padding:4px 12px" onclick="closeLemon()">✕</button>
+    </div>
+    <div id="lemonBody" style="margin-top:10px"></div>
+  </div>
+</div>
+
 <div class="modal" id="langModal">
   <div class="sheet">
     <b style="font-size:1.15rem" data-i="pickLang">選擇語言 / Language</b>
@@ -324,9 +344,9 @@ label.fl{font-size:.78rem;font-weight:700;color:var(--sub);display:block;margin:
 <script>
 const el=id=>document.getElementById(id);
 const STR={
-hant:{regionLabel:'而家睇緊嘅地區 — 撳嚟轉',locate:'定位',gpsHint:'未定位 — 撳「定位」即刻知你喺邊',gpsAt:(c)=>`已定位：你喺 ${c} 附近`,tSights:'景點',tMap:'地圖',tFlights:'機票',tWeather:'天氣',tFx:'匯率',tPlan:'行程',tInfo:'資訊',sightsTitle:'熱門景點',sightsSub:(c,n)=>`${c} · 精選 ${n} 個景點`,mapTitle:'地區地圖',navCenter:'一鍵導航去市中心',whereAmI:'我喺邊',flightsTitle:'查詢飛機票價',fFromL:'出發機場',fToL:'目的地機場（跟地區）',fDepL:'出發日期',fRetL:'回程日期（可留空）',fPaxL:'乘客',fSearchG:'查即時票價（Google Flights）',fSearchS:'用 Skyscanner 比較',fNote:'票價每分鐘都變，撳上面掣會帶你去睇即時最平票價同直接訂票，唔會額外收手續費。',wxTitle:'未來 7 日天氣',today:'今日',wxFail:'天氣資料暫時攞唔到',fxTitle:'匯率換算',fxAmtL:'金額',fxFromL:'由',fxToL:'去',fxLoading:'匯率載入中…',fxRateNote:'即時匯率',planTitle:'我嘅行程',planEmpty:'未有行程 — 去「景點」撳「加入行程」',vipTitle:'會員',vipHero:'VIP 尊享會員',vipPayNote:'經 Google Play 安全付款 · 一次付費，永久使用',vipPerks:'VIP 專享功能',perk1:'<b>行程規劃</b> — 收藏景點、排自己嘅旅程，一鍵導航逐個去',perk2:'<b>匯率換算器</b> — 即時匯率，旅行洗費心中有數',perk3:'<b>詳細天氣</b> — 7 日預報連降雨提示',perk4:'<b>離線收藏</b> — 景點資料存喺手機，冇網絡都睇到',vipCfgT:'VIP 收費設定（店主專用）',cfgPrice:'價錢',cfgCur:'貨幣',cfgPeriod:'收費週期',cfgSave:'儲存收費設定',cfgSaved:'VIP 收費設定已儲存',vipOn:'已開通 — 多謝支持，盡情用啦！',vipOff:'未開通 — 開通後解鎖全部進階功能',vipBtnOn:'VIP 使用中',vipBtnBuy:'立即開通 VIP',vipNoteWeb:'網頁版為試用示範開通；Android 版接駁 Google Play 訂閱正式收費。',vipNoteApp:'Android 版：開通經 Google Play 訂閱付款，可隨時喺 Play 商店管理或取消。',infoTitle:'實用資訊',pickRegion:'選擇地區',useMyLoc:'用我而家嘅位置（最近城市）',searchPh:'搜尋任何地方：城市、國家、景點…',pickLang:'選擇語言 / Language',close:'關閉',nav:'一鍵導航',addPlan:'加入行程',addedPlan:'已加入行程',inPlan:'已經喺行程入面',remove:'移除',lockPlan:'行程規劃係 VIP 功能',lockFx:'匯率換算係 VIP 功能',goVip:'去開通',loading:'載入中…',noSights:'呢區暫時搵唔到景點資料，試下轉去大城市',searching:'搜尋中…',notFound:'搵唔到，試下打英文名或者城市名',searchAny:(q)=>`搜尋「${q}」— 任何世界地點`,switched:(c)=>`已轉去 ${c}`,locFail:'攞唔到定位，請檢查手機定位權限',locating:'定位中…',voiceFail:'語音搜尋唔成功，請再試',voiceNone:'呢個裝置唔支援語音搜尋',voiceListening:'聽緊…請講出想去嘅地方',localTime:'當地時間',iCountry:'國家／地區',iCity:'城市',iTime:'當地時間',iCur:'貨幣',iAirport:'主要機場',iEmergency:'緊急電話',iCoord:'座標',fOpenedG:'已開 Google Flights 睇即時票價',fOpenedS:'已開 Skyscanner 比較票價',vipDemo:(p)=>`VIP 已開通（${p} · 網頁版示範啟用）`,vipPlayOk:'Google Play 付款成功，VIP 已開通！',payCancel:'已取消付款',payFail:'付款未成功，請再試',payNotReady:'Google Play 收款未就緒：請先喺 Play Console 建立訂閱商品 vip_monthly',alreadyVip:'你已經係 VIP 喇',wk:['日','一','二','三','四','五','六'],wkPre:'週',distKm:'公里',distM:'米',fromCenter:'距市中心',distYou:'距你',accWarn:(m)=>` · 定位誤差約 ±${m} 米`,famous:'當地著名景點',details:'詳情',dIntro:'詳細介紹',dTickets:'門票 / 訂票',tkNote:'即時票價、開放時間同入場安排以訂票平台為準。',tkLock:'門票訂票係 VIP 專享功能',tripB:'🎫 Trip.com 訂票',kkB:'🎫 KKday 訂票',termsTitle:'用戶條款',termsAgree:'我同意並開始使用',fromP:'/ 月起',planM:'月費計劃',planMDesc:'每月自動續訂，隨時取消',planY:'年費計劃',planYDesc:'每年自動續訂，平均每月平一大截',planL:'永久計劃',planLDesc:'一次付費，永久使用',perk5:'<b>門票訂票直達</b> — 景點門票即跳 Trip.com / KKday 訂購',vipDemo2:(p,n)=>`VIP 已開通（${n} · HK$${p} · 網頁版示範啟用）`},
-hans:{regionLabel:'当前查看的地区 — 点按切换',locate:'定位',gpsHint:'未定位 — 点「定位」立即知道你在哪',gpsAt:(c)=>`已定位：你在 ${c} 附近`,tSights:'景点',tMap:'地图',tFlights:'机票',tWeather:'天气',tFx:'汇率',tPlan:'行程',tInfo:'资讯',sightsTitle:'热门景点',sightsSub:(c,n)=>`${c} · 精选 ${n} 个景点`,mapTitle:'地区地图',navCenter:'一键导航去市中心',whereAmI:'我在哪',flightsTitle:'查询飞机票价',fFromL:'出发机场',fToL:'目的地机场（跟地区）',fDepL:'出发日期',fRetL:'返程日期（可留空）',fPaxL:'乘客',fSearchG:'查实时票价（Google Flights）',fSearchS:'用 Skyscanner 比较',fNote:'票价每分钟都在变，点上面按钮带你去看实时最低价并直接订票，不会额外收手续费。',wxTitle:'未来 7 日天气',today:'今日',wxFail:'天气数据暂时取不到',fxTitle:'汇率换算',fxAmtL:'金额',fxFromL:'由',fxToL:'去',fxLoading:'汇率载入中…',fxRateNote:'实时汇率',planTitle:'我的行程',planEmpty:'暂无行程 — 去「景点」点「加入行程」',vipTitle:'会员',vipHero:'VIP 尊享会员',vipPayNote:'经 Google Play 安全付款 · 一次付费，永久使用',vipPerks:'VIP 专享功能',perk1:'<b>行程规划</b> — 收藏景点、排自己的旅程，一键导航逐个去',perk2:'<b>汇率换算器</b> — 实时汇率，旅行花费心中有数',perk3:'<b>详细天气</b> — 7 日预报连降雨提示',perk4:'<b>离线收藏</b> — 景点数据存在手机，没网络也能看',vipCfgT:'VIP 收费设置（店主专用）',cfgPrice:'价钱',cfgCur:'货币',cfgPeriod:'收费周期',cfgSave:'保存收费设置',cfgSaved:'VIP 收费设置已保存',vipOn:'已开通 — 谢谢支持，尽情使用！',vipOff:'未开通 — 开通后解锁全部进阶功能',vipBtnOn:'VIP 使用中',vipBtnBuy:'立即开通 VIP',vipNoteWeb:'网页版为试用示范开通；Android 版接驳 Google Play 订阅正式收费。',vipNoteApp:'Android 版：开通经 Google Play 订阅付款，可随时在 Play 商店管理或取消。',infoTitle:'实用资讯',pickRegion:'选择地区',useMyLoc:'用我现在的位置（最近城市）',searchPh:'搜索任何地方：城市、国家、景点…',pickLang:'选择语言 / Language',close:'关闭',nav:'一键导航',addPlan:'加入行程',addedPlan:'已加入行程',inPlan:'已经在行程里了',remove:'移除',lockPlan:'行程规划是 VIP 功能',lockFx:'汇率换算是 VIP 功能',goVip:'去开通',loading:'载入中…',noSights:'这区暂时找不到景点数据，试试转到大城市',searching:'搜索中…',notFound:'找不到，试试输入英文名或城市名',searchAny:(q)=>`搜索「${q}」— 任何世界地点`,switched:(c)=>`已转到 ${c}`,locFail:'取不到定位，请检查手机定位权限',locating:'定位中…',voiceFail:'语音搜索未成功，请再试',voiceNone:'此设备不支持语音搜索',voiceListening:'在听…请说出想去的地方',localTime:'当地时间',iCountry:'国家／地区',iCity:'城市',iTime:'当地时间',iCur:'货币',iAirport:'主要机场',iEmergency:'紧急电话',iCoord:'坐标',fOpenedG:'已打开 Google Flights 看实时票价',fOpenedS:'已打开 Skyscanner 比较票价',vipDemo:(p)=>`VIP 已开通（${p} · 网页版示范启用）`,vipPlayOk:'Google Play 付款成功，VIP 已开通！',payCancel:'已取消付款',payFail:'付款未成功，请再试',payNotReady:'Google Play 收款未就绪：请先在 Play Console 建立订阅商品 vip_monthly',alreadyVip:'你已经是 VIP 了',wk:['日','一','二','三','四','五','六'],wkPre:'周',distKm:'公里',distM:'米',fromCenter:'距市中心',distYou:'距你',accWarn:(m)=>` · 定位误差约 ±${m} 米`,famous:'当地著名景点',details:'详情',dIntro:'详细介绍',dTickets:'门票 / 订票',tkNote:'实时票价、开放时间与入场安排以订票平台为准。',tkLock:'门票订票是 VIP 专享功能',tripB:'🎫 Trip.com 订票',kkB:'🎫 KKday 订票',termsTitle:'用户条款',termsAgree:'我同意并开始使用',fromP:'/ 月起',planM:'月费计划',planMDesc:'每月自动续订，随时取消',planY:'年费计划',planYDesc:'每年自动续订，平均每月便宜很多',planL:'永久计划',planLDesc:'一次付费，永久使用',perk5:'<b>门票订票直达</b> — 景点门票即跳 Trip.com / KKday 订购',vipDemo2:(p,n)=>`VIP 已开通（${n} · HK$${p} · 网页版示范启用）`},
-en:{regionLabel:'Current region — tap to change',locate:'Locate',gpsHint:'Not located — tap Locate to find yourself',gpsAt:(c)=>`Located: you are near ${c}`,tSights:'Sights',tMap:'Map',tFlights:'Flights',tWeather:'Weather',tFx:'Currency',tPlan:'My Trip',tInfo:'Info',sightsTitle:'Top Sights',sightsSub:(c,n)=>`${c} · ${n} curated sights`,mapTitle:'Area Map',navCenter:'Navigate to city centre',whereAmI:'Where am I',flightsTitle:'Flight Prices',fFromL:'From airport',fToL:'To airport (follows region)',fDepL:'Departure date',fRetL:'Return date (optional)',fPaxL:'Passengers',fSearchG:'Search live fares (Google Flights)',fSearchS:'Compare on Skyscanner',fNote:'Fares change every minute. The buttons open live prices and booking, with no extra fee from us.',wxTitle:'7-Day Weather',today:'Today',wxFail:'Weather unavailable right now',fxTitle:'Currency Converter',fxAmtL:'Amount',fxFromL:'From',fxToL:'To',fxLoading:'Loading rates…',fxRateNote:'live rate',planTitle:'My Trip',planEmpty:'No trip yet — add sights from the Sights tab',vipTitle:'Membership',vipHero:'VIP Membership',vipPayNote:'Secure payment via Google Play · pay once, own forever',vipPerks:'VIP perks',perk1:'<b>Trip planner</b> — save sights, build your route, navigate step by step',perk2:'<b>Currency converter</b> — live rates for your travel budget',perk3:'<b>Detailed weather</b> — 7-day forecast with rain chances',perk4:'<b>Offline saves</b> — sight info stored on your phone',vipCfgT:'VIP pricing (owner only)',cfgPrice:'Price',cfgCur:'Currency',cfgPeriod:'Billing period',cfgSave:'Save pricing',cfgSaved:'VIP pricing saved',vipOn:'Active — thank you, enjoy!',vipOff:'Not active — unlock all premium features',vipBtnOn:'VIP active',vipBtnBuy:'Join VIP now',vipNoteWeb:'Web version activates a demo. The Android app charges via Google Play subscriptions.',vipNoteApp:'Android: billed via Google Play subscription. Manage or cancel anytime in the Play Store.',infoTitle:'Useful Info',pickRegion:'Choose region',useMyLoc:'Use my location (nearest city)',searchPh:'Search any place: city, country, sight…',pickLang:'Language',close:'Close',nav:'Navigate',addPlan:'Add to trip',addedPlan:'Added to trip',inPlan:'Already in your trip',remove:'Remove',lockPlan:'Trip planner is a VIP feature',lockFx:'Currency converter is a VIP feature',goVip:'Join VIP',loading:'Loading…',noSights:'No sight data here yet — try a bigger city',searching:'Searching…',notFound:'Not found — try the English name',searchAny:(q)=>`Search "${q}" — anywhere in the world`,switched:(c)=>`Switched to ${c}`,locFail:'Could not get your location — check permissions',locating:'Locating…',voiceFail:'Voice search failed, please retry',voiceNone:'Voice search is not supported on this device',voiceListening:'Listening… say where you want to go',localTime:'Local time',iCountry:'Country / Region',iCity:'City',iTime:'Local time',iCur:'Currency',iAirport:'Main airport',iEmergency:'Emergency',iCoord:'Coordinates',fOpenedG:'Opened Google Flights for live fares',fOpenedS:'Opened Skyscanner to compare',vipDemo:(p)=>`VIP activated (${p} · web demo)`,vipPlayOk:'Google Play payment succeeded — VIP is on!',payCancel:'Payment cancelled',payFail:'Payment did not complete, please retry',payNotReady:'Google Play billing not ready: create the vip_monthly subscription in Play Console first',alreadyVip:'You are already VIP',wk:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],wkPre:'',distKm:'km',distM:'m',fromCenter:'from centre',distYou:'from you',accWarn:(m)=>` · accuracy ±${m} m`,famous:'Well-known local sight',details:'Details',dIntro:'About',dTickets:'Tickets / Booking',tkNote:'Live prices, opening hours and entry rules are shown on the booking platform.',tkLock:'Ticket booking is a VIP feature',tripB:'🎫 Book on Trip.com',kkB:'🎫 Book on KKday',termsTitle:'Terms of Use',termsAgree:'I agree — start using',fromP:'/ mo & up',planM:'Monthly plan',planMDesc:'Renews monthly, cancel anytime',planY:'Yearly plan',planYDesc:'Renews yearly — much cheaper per month',planL:'Lifetime plan',planLDesc:'One payment, yours forever',perk5:'<b>Ticket booking</b> — jump straight to Trip.com / KKday',vipDemo2:(p,n)=>`VIP activated (${n} · HK$${p} · web demo)`}};
+hant:{regionLabel:'而家睇緊嘅地區 — 撳嚟轉',locate:'定位',gpsHint:'未定位 — 撳「定位」即刻知你喺邊',gpsAt:(c)=>`已定位：你喺 ${c} 附近`,tSights:'景點',tMap:'地圖',tFlights:'機票',tWeather:'天氣',tFx:'匯率',tPlan:'行程',tInfo:'資訊',sightsTitle:'熱門景點',sightsSub:(c,n)=>`${c} · 精選 ${n} 個景點`,mapTitle:'地區地圖',navCenter:'一鍵導航去市中心',whereAmI:'我喺邊',flightsTitle:'查詢飛機票價',fFromL:'出發機場',fToL:'目的地機場（跟地區）',fDepL:'出發日期',fRetL:'回程日期（可留空）',fPaxL:'乘客',fSearchG:'查即時票價（Google Flights）',fSearchS:'用 Skyscanner 比較',fNote:'票價每分鐘都變，撳上面掣會帶你去睇即時最平票價同直接訂票，唔會額外收手續費。',wxTitle:'未來 7 日天氣',today:'今日',wxFail:'天氣資料暫時攞唔到',fxTitle:'匯率換算',fxAmtL:'金額',fxFromL:'由',fxToL:'去',fxLoading:'匯率載入中…',fxRateNote:'即時匯率',planTitle:'我嘅行程',planEmpty:'未有行程 — 去「景點」撳「加入行程」',vipTitle:'會員',vipHero:'VIP 尊享會員',vipPayNote:'經 Google Play 安全付款 · 一次付費，永久使用',vipPerks:'VIP 專享功能',perk1:'<b>行程規劃</b> — 收藏景點、排自己嘅旅程，一鍵導航逐個去',perk2:'<b>匯率換算器</b> — 即時匯率，旅行洗費心中有數',perk3:'<b>詳細天氣</b> — 7 日預報連降雨提示',perk4:'<b>離線收藏</b> — 景點資料存喺手機，冇網絡都睇到',vipCfgT:'VIP 收費設定（店主專用）',cfgPrice:'價錢',cfgCur:'貨幣',cfgPeriod:'收費週期',cfgSave:'儲存收費設定',cfgSaved:'VIP 收費設定已儲存',vipOn:'已開通 — 多謝支持，盡情用啦！',vipOff:'未開通 — 開通後解鎖全部進階功能',vipBtnOn:'VIP 使用中',vipBtnBuy:'立即開通 VIP',vipNoteWeb:'網頁版為試用示範開通；Android 版接駁 Google Play 訂閱正式收費。',vipNoteApp:'Android 版：開通經 Google Play 訂閱付款，可隨時喺 Play 商店管理或取消。',infoTitle:'實用資訊',pickRegion:'選擇地區',useMyLoc:'用我而家嘅位置（最近城市）',searchPh:'搜尋任何地方：城市、國家、景點…',pickLang:'選擇語言 / Language',close:'關閉',nav:'一鍵導航',addPlan:'加入行程',addedPlan:'已加入行程',inPlan:'已經喺行程入面',remove:'移除',lockPlan:'行程規劃係 VIP 功能',lockFx:'匯率換算係 VIP 功能',goVip:'去開通',loading:'載入中…',noSights:'呢區暫時搵唔到景點資料，試下轉去大城市',searching:'搜尋中…',notFound:'搵唔到，試下打英文名或者城市名',searchAny:(q)=>`搜尋「${q}」— 任何世界地點`,switched:(c)=>`已轉去 ${c}`,locFail:'攞唔到定位，請檢查手機定位權限',locating:'定位中…',voiceFail:'語音搜尋唔成功，請再試',voiceNone:'呢個裝置唔支援語音搜尋',voiceListening:'聽緊…請講出想去嘅地方',localTime:'當地時間',iCountry:'國家／地區',iCity:'城市',iTime:'當地時間',iCur:'貨幣',iAirport:'主要機場',iEmergency:'緊急電話',iCoord:'座標',fOpenedG:'已開 Google Flights 睇即時票價',fOpenedS:'已開 Skyscanner 比較票價',vipDemo:(p)=>`VIP 已開通（${p} · 網頁版示範啟用）`,vipPlayOk:'Google Play 付款成功，VIP 已開通！',payCancel:'已取消付款',payFail:'付款未成功，請再試',payNotReady:'Google Play 收款未就緒：請先喺 Play Console 建立訂閱商品 vip_monthly',alreadyVip:'你已經係 VIP 喇',wk:['日','一','二','三','四','五','六'],wkPre:'週',distKm:'公里',distM:'米',fromCenter:'距市中心',distYou:'距你',accWarn:(m)=>` · 定位誤差約 ±${m} 米`,famous:'當地著名景點',details:'詳情',dIntro:'詳細介紹',dTickets:'門票 / 訂票',tkNote:'即時票價、開放時間同入場安排以訂票平台為準。',tkLock:'門票訂票係 VIP 專享功能',bookOn:'訂票',termsTitle:'用戶條款',termsAgree:'我同意並開始使用',navTitle:'選擇導航',navGoogle:'Google 地圖',navApple:'Apple 地圖',navAmap:'高德地圖',navBaidu:'百度地圖',deepLock:'深入介紹係 VIP 專享 — 開通後睇完整版',lemonTitle:'小檸檬 · 行程助手',lemonHi:'你好呀！我係小檸檬 🍋 話我知你想去邊、想玩幾多日，我即刻幫你 plan 好行程！',lemonLock:'小檸檬行程助手係 VIP 專享功能 — 開通後，話佢知想去邊，佢即刻幫你 plan 行程！',lemonPh:'例如：我想去大阪玩兩日',lemonSend:'傳送',lemonThinking:'等我諗諗…',lemonPlanFor:(c,d)=>`幫你 plan 好咗 ${c} ${d} 日行程：`,lemonDay:(d)=>`第 ${d} 日`,lemonSlots:['上午','下午','晚上'],addAll:'📍 全部加入行程',reshuffle:'🔀 換一批',chip1:'幫我plan一日遊',chip2:'兩日一夜慢慢玩',chip3:'三日深度遊',fromP:'/ 月起',planM:'月費計劃',planMDesc:'每月自動續訂，隨時取消',planY:'年費計劃',planYDesc:'每年自動續訂，平均每月平一大截',planL:'永久計劃',planLDesc:'一次付費，永久使用',perk5:'<b>門票訂票直達</b> — 景點門票即跳 Trip.com / KKday 訂購',vipDemo2:(p,n)=>`VIP 已開通（${n} · HK$${p} · 網頁版示範啟用）`},
+hans:{regionLabel:'当前查看的地区 — 点按切换',locate:'定位',gpsHint:'未定位 — 点「定位」立即知道你在哪',gpsAt:(c)=>`已定位：你在 ${c} 附近`,tSights:'景点',tMap:'地图',tFlights:'机票',tWeather:'天气',tFx:'汇率',tPlan:'行程',tInfo:'资讯',sightsTitle:'热门景点',sightsSub:(c,n)=>`${c} · 精选 ${n} 个景点`,mapTitle:'地区地图',navCenter:'一键导航去市中心',whereAmI:'我在哪',flightsTitle:'查询飞机票价',fFromL:'出发机场',fToL:'目的地机场（跟地区）',fDepL:'出发日期',fRetL:'返程日期（可留空）',fPaxL:'乘客',fSearchG:'查实时票价（Google Flights）',fSearchS:'用 Skyscanner 比较',fNote:'票价每分钟都在变，点上面按钮带你去看实时最低价并直接订票，不会额外收手续费。',wxTitle:'未来 7 日天气',today:'今日',wxFail:'天气数据暂时取不到',fxTitle:'汇率换算',fxAmtL:'金额',fxFromL:'由',fxToL:'去',fxLoading:'汇率载入中…',fxRateNote:'实时汇率',planTitle:'我的行程',planEmpty:'暂无行程 — 去「景点」点「加入行程」',vipTitle:'会员',vipHero:'VIP 尊享会员',vipPayNote:'经 Google Play 安全付款 · 一次付费，永久使用',vipPerks:'VIP 专享功能',perk1:'<b>行程规划</b> — 收藏景点、排自己的旅程，一键导航逐个去',perk2:'<b>汇率换算器</b> — 实时汇率，旅行花费心中有数',perk3:'<b>详细天气</b> — 7 日预报连降雨提示',perk4:'<b>离线收藏</b> — 景点数据存在手机，没网络也能看',vipCfgT:'VIP 收费设置（店主专用）',cfgPrice:'价钱',cfgCur:'货币',cfgPeriod:'收费周期',cfgSave:'保存收费设置',cfgSaved:'VIP 收费设置已保存',vipOn:'已开通 — 谢谢支持，尽情使用！',vipOff:'未开通 — 开通后解锁全部进阶功能',vipBtnOn:'VIP 使用中',vipBtnBuy:'立即开通 VIP',vipNoteWeb:'网页版为试用示范开通；Android 版接驳 Google Play 订阅正式收费。',vipNoteApp:'Android 版：开通经 Google Play 订阅付款，可随时在 Play 商店管理或取消。',infoTitle:'实用资讯',pickRegion:'选择地区',useMyLoc:'用我现在的位置（最近城市）',searchPh:'搜索任何地方：城市、国家、景点…',pickLang:'选择语言 / Language',close:'关闭',nav:'一键导航',addPlan:'加入行程',addedPlan:'已加入行程',inPlan:'已经在行程里了',remove:'移除',lockPlan:'行程规划是 VIP 功能',lockFx:'汇率换算是 VIP 功能',goVip:'去开通',loading:'载入中…',noSights:'这区暂时找不到景点数据，试试转到大城市',searching:'搜索中…',notFound:'找不到，试试输入英文名或城市名',searchAny:(q)=>`搜索「${q}」— 任何世界地点`,switched:(c)=>`已转到 ${c}`,locFail:'取不到定位，请检查手机定位权限',locating:'定位中…',voiceFail:'语音搜索未成功，请再试',voiceNone:'此设备不支持语音搜索',voiceListening:'在听…请说出想去的地方',localTime:'当地时间',iCountry:'国家／地区',iCity:'城市',iTime:'当地时间',iCur:'货币',iAirport:'主要机场',iEmergency:'紧急电话',iCoord:'坐标',fOpenedG:'已打开 Google Flights 看实时票价',fOpenedS:'已打开 Skyscanner 比较票价',vipDemo:(p)=>`VIP 已开通（${p} · 网页版示范启用）`,vipPlayOk:'Google Play 付款成功，VIP 已开通！',payCancel:'已取消付款',payFail:'付款未成功，请再试',payNotReady:'Google Play 收款未就绪：请先在 Play Console 建立订阅商品 vip_monthly',alreadyVip:'你已经是 VIP 了',wk:['日','一','二','三','四','五','六'],wkPre:'周',distKm:'公里',distM:'米',fromCenter:'距市中心',distYou:'距你',accWarn:(m)=>` · 定位误差约 ±${m} 米`,famous:'当地著名景点',details:'详情',dIntro:'详细介绍',dTickets:'门票 / 订票',tkNote:'实时票价、开放时间与入场安排以订票平台为准。',tkLock:'门票订票是 VIP 专享功能',bookOn:'订票',termsTitle:'用户条款',termsAgree:'我同意并开始使用',navTitle:'选择导航',navGoogle:'Google 地图',navApple:'Apple 地图',navAmap:'高德地图',navBaidu:'百度地图',deepLock:'深入介绍是 VIP 专享 — 开通后看完整版',lemonTitle:'小柠檬 · 行程助手',lemonHi:'你好呀！我是小柠檬 🍋 告诉我想去哪、玩几天，我马上帮你 plan 好行程！',lemonLock:'小柠檬行程助手是 VIP 专享功能 — 开通后，告诉它想去哪，它马上帮你 plan 行程！',lemonPh:'例如：我想去大阪玩两天',lemonSend:'发送',lemonThinking:'让我想想…',lemonPlanFor:(c,d)=>`帮你 plan 好了 ${c} ${d} 天行程：`,lemonDay:(d)=>`第 ${d} 天`,lemonSlots:['上午','下午','晚上'],addAll:'📍 全部加入行程',reshuffle:'🔀 换一批',chip1:'帮我plan一日游',chip2:'两天一夜慢慢玩',chip3:'三天深度游',fromP:'/ 月起',planM:'月费计划',planMDesc:'每月自动续订，随时取消',planY:'年费计划',planYDesc:'每年自动续订，平均每月便宜很多',planL:'永久计划',planLDesc:'一次付费，永久使用',perk5:'<b>门票订票直达</b> — 景点门票即跳 Trip.com / KKday 订购',vipDemo2:(p,n)=>`VIP 已开通（${n} · HK$${p} · 网页版示范启用）`},
+en:{regionLabel:'Current region — tap to change',locate:'Locate',gpsHint:'Not located — tap Locate to find yourself',gpsAt:(c)=>`Located: you are near ${c}`,tSights:'Sights',tMap:'Map',tFlights:'Flights',tWeather:'Weather',tFx:'Currency',tPlan:'My Trip',tInfo:'Info',sightsTitle:'Top Sights',sightsSub:(c,n)=>`${c} · ${n} curated sights`,mapTitle:'Area Map',navCenter:'Navigate to city centre',whereAmI:'Where am I',flightsTitle:'Flight Prices',fFromL:'From airport',fToL:'To airport (follows region)',fDepL:'Departure date',fRetL:'Return date (optional)',fPaxL:'Passengers',fSearchG:'Search live fares (Google Flights)',fSearchS:'Compare on Skyscanner',fNote:'Fares change every minute. The buttons open live prices and booking, with no extra fee from us.',wxTitle:'7-Day Weather',today:'Today',wxFail:'Weather unavailable right now',fxTitle:'Currency Converter',fxAmtL:'Amount',fxFromL:'From',fxToL:'To',fxLoading:'Loading rates…',fxRateNote:'live rate',planTitle:'My Trip',planEmpty:'No trip yet — add sights from the Sights tab',vipTitle:'Membership',vipHero:'VIP Membership',vipPayNote:'Secure payment via Google Play · pay once, own forever',vipPerks:'VIP perks',perk1:'<b>Trip planner</b> — save sights, build your route, navigate step by step',perk2:'<b>Currency converter</b> — live rates for your travel budget',perk3:'<b>Detailed weather</b> — 7-day forecast with rain chances',perk4:'<b>Offline saves</b> — sight info stored on your phone',vipCfgT:'VIP pricing (owner only)',cfgPrice:'Price',cfgCur:'Currency',cfgPeriod:'Billing period',cfgSave:'Save pricing',cfgSaved:'VIP pricing saved',vipOn:'Active — thank you, enjoy!',vipOff:'Not active — unlock all premium features',vipBtnOn:'VIP active',vipBtnBuy:'Join VIP now',vipNoteWeb:'Web version activates a demo. The Android app charges via Google Play subscriptions.',vipNoteApp:'Android: billed via Google Play subscription. Manage or cancel anytime in the Play Store.',infoTitle:'Useful Info',pickRegion:'Choose region',useMyLoc:'Use my location (nearest city)',searchPh:'Search any place: city, country, sight…',pickLang:'Language',close:'Close',nav:'Navigate',addPlan:'Add to trip',addedPlan:'Added to trip',inPlan:'Already in your trip',remove:'Remove',lockPlan:'Trip planner is a VIP feature',lockFx:'Currency converter is a VIP feature',goVip:'Join VIP',loading:'Loading…',noSights:'No sight data here yet — try a bigger city',searching:'Searching…',notFound:'Not found — try the English name',searchAny:(q)=>`Search "${q}" — anywhere in the world`,switched:(c)=>`Switched to ${c}`,locFail:'Could not get your location — check permissions',locating:'Locating…',voiceFail:'Voice search failed, please retry',voiceNone:'Voice search is not supported on this device',voiceListening:'Listening… say where you want to go',localTime:'Local time',iCountry:'Country / Region',iCity:'City',iTime:'Local time',iCur:'Currency',iAirport:'Main airport',iEmergency:'Emergency',iCoord:'Coordinates',fOpenedG:'Opened Google Flights for live fares',fOpenedS:'Opened Skyscanner to compare',vipDemo:(p)=>`VIP activated (${p} · web demo)`,vipPlayOk:'Google Play payment succeeded — VIP is on!',payCancel:'Payment cancelled',payFail:'Payment did not complete, please retry',payNotReady:'Google Play billing not ready: create the vip_monthly subscription in Play Console first',alreadyVip:'You are already VIP',wk:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],wkPre:'',distKm:'km',distM:'m',fromCenter:'from centre',distYou:'from you',accWarn:(m)=>` · accuracy ±${m} m`,famous:'Well-known local sight',details:'Details',dIntro:'About',dTickets:'Tickets / Booking',tkNote:'Live prices, opening hours and entry rules are shown on the booking platform.',tkLock:'Ticket booking is a VIP feature',bookOn:'tickets',termsTitle:'Terms of Use',termsAgree:'I agree — start using',navTitle:'Choose navigation',navGoogle:'Google Maps',navApple:'Apple Maps',navAmap:'Amap (Gaode)',navBaidu:'Baidu Maps',deepLock:'The full in-depth guide is VIP-only',lemonTitle:'Little Lemon · Trip planner',lemonHi:'Hi! I am Little Lemon 🍋 Tell me where you want to go and for how many days, and I will plan your trip right away!',lemonLock:'Little Lemon trip planner is a VIP feature — join VIP and tell it where to go!',lemonPh:'e.g. Osaka for 2 days',lemonSend:'Send',lemonThinking:'Let me think…',lemonPlanFor:(c,d)=>`Your ${d}-day plan for ${c}:`,lemonDay:(d)=>`Day ${d}`,lemonSlots:['Morning','Afternoon','Evening'],addAll:'📍 Add all to my trip',reshuffle:'🔀 Shuffle',chip1:'Plan a day trip for me',chip2:'Two days, relaxed pace',chip3:'Three days in depth',fromP:'/ mo & up',planM:'Monthly plan',planMDesc:'Renews monthly, cancel anytime',planY:'Yearly plan',planYDesc:'Renews yearly — much cheaper per month',planL:'Lifetime plan',planLDesc:'One payment, yours forever',perk5:'<b>Ticket booking</b> — jump straight to Trip.com / KKday',vipDemo2:(p,n)=>`VIP activated (${n} · HK$${p} · web demo)`}};
 const S2={'歡':'欢','樂':'乐','門':'门','廣':'广','東':'东','灣':'湾','臺':'台','園':'园','場':'场','鐵':'铁','宮':'宫','館':'馆','廟':'庙','觀':'观','橋':'桥','龍':'龙','鳳':'凤','馬':'马','車':'车','舊':'旧','國':'国','華':'华','錦':'锦','繡':'绣','蓮':'莲','葉':'叶','雲':'云','風':'风','島':'岛','燈':'灯','鐘':'钟','樓':'楼','匯':'汇','貿':'贸','際':'际','學':'学','術':'术','歷':'历','區':'区','點':'点','線':'线','頭':'头','圍':'围','羅':'罗','蘭':'兰','薩':'萨','爾':'尔','貝':'贝','聖':'圣','瑪':'玛','麗':'丽','亞':'亚','歐':'欧','臘':'腊','這':'这','裡':'里','麼':'么','時':'时','現':'现','來':'来','開':'开','關':'关','長':'长','萬':'万','與':'与','為':'为','個':'个','們':'们','後':'后','發':'发','進':'进','過':'过','還':'还','對':'对','將':'将','從':'从','當':'当','應':'应','總':'总','實':'实','現':'现','務':'务','電':'电','話':'话','網':'网','頁':'页','設':'设','計':'计','統':'统','經':'经','濟':'济','貿':'贸','產':'产','業':'业','農':'农','輕':'轻','運':'运','輸':'输','達':'达','遠':'远','連':'连','週':'周','圍':'围','圖':'图','書':'书','館':'馆','廳':'厅','處':'处','員':'员','會':'会','議':'议','動':'动','態':'态','勢':'势','導':'导','航':'航','飛':'飞','機':'机','價':'价','錢':'钱','買':'买','賣':'卖','單':'单','雙':'双','層':'层','號':'号','碼':'码','驗':'验','證':'证','識':'识','別':'别','語':'语','音':'音','聲':'声','響':'响','樂':'乐','藥':'药','醫':'医','院':'院','療':'疗','養':'养','護':'护','衛':'卫','環':'环','境':'境','質':'质','量':'量','標':'标','準':'准','備':'备','審':'审','查':'查','覈':'核','給':'给','結':'结','構':'构','組':'组','織':'织','終':'终','絕':'绝','綠':'绿','紅':'红','藍':'蓝','黃':'黄','銀':'银','銅':'铜','鐵':'铁','鋼':'钢','錫':'锡','鋁':'铝','鉛':'铅','鋅':'锌','鎳':'镍'};
 const toHans=s=>lang==='hans'?s.replace(/./g,c=>S2[c]||c):s;
 const CITIES=[
@@ -425,7 +445,42 @@ const distM=(a,b,c,d)=>{if(a==null||c==null)return 1e9;const p=Math.PI/180,x=Mat
 const fmtD=m=>m>=1000?(m/1000).toFixed(1)+' '+T().distKm:Math.round(m)+' '+T().distM;
 function toast(t){el('toast').textContent=t;el('toast').style.display='block';setTimeout(()=>el('toast').style.display='none',2600)}
 function ext(u){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
-function navTo(lat,lng,name){ext(`https://www.google.com/maps/dir/?api=1${userPos?`&origin=${userPos.lat},${userPos.lng}`:''}&destination=${lat},${lng}&travelmode=transit`)}
+function outOfChina(lng,lat){return lng<72.004||lng>137.8347||lat<0.8293||lat>55.8271}
+function transLat(x,y){let r=-100.0+2.0*x+3.0*y+0.2*y*y+0.1*x*y+0.2*Math.sqrt(Math.abs(x));r+=(20.0*Math.sin(6.0*x*Math.PI)+20.0*Math.sin(2.0*x*Math.PI))*2.0/3.0;r+=(20.0*Math.sin(y*Math.PI)+40.0*Math.sin(y/3.0*Math.PI))*2.0/3.0;r+=(160.0*Math.sin(y/12.0*Math.PI)+320*Math.sin(y*Math.PI/30.0))*2.0/3.0;return r}
+function transLng(x,y){let r=300.0+x+2.0*y+0.1*x*x+0.1*x*y+0.1*Math.sqrt(Math.abs(x));r+=(20.0*Math.sin(6.0*x*Math.PI)+20.0*Math.sin(2.0*x*Math.PI))*2.0/3.0;r+=(20.0*Math.sin(x*Math.PI)+40.0*Math.sin(x/3.0*Math.PI))*2.0/3.0;r+=(150.0*Math.sin(x/12.0*Math.PI)+300.0*Math.sin(x/30.0*Math.PI))*2.0/3.0;return r}
+function wgs2gcj(lng,lat){
+ if(outOfChina(lng,lat))return[lng,lat];
+ const a=6378245.0,ee=0.00669342162296594323;
+ let dLat=transLat(lng-105.0,lat-35.0),dLng=transLng(lng-105.0,lat-35.0);
+ const radLat=lat/180.0*Math.PI;let magic=Math.sin(radLat);magic=1-ee*magic*magic;const sq=Math.sqrt(magic);
+ dLat=(dLat*180.0)/((a*(1-ee))/(magic*sq)*Math.PI);
+ dLng=(dLng*180.0)/(a/sq*Math.cos(radLat)*Math.PI);
+ return[lng+dLng,lat+dLat];
+}
+function gcj2bd(lng,lat){
+ const xpi=Math.PI*3000.0/180.0;
+ const z=Math.sqrt(lng*lng+lat*lat)+0.00002*Math.sin(lat*xpi);
+ const th=Math.atan2(lat,lng)+0.000003*Math.cos(lng*xpi);
+ return[z*Math.cos(th)+0.0065,z*Math.sin(th)+0.006];
+}
+function isMainland(){return region.ct==='中國'&&region.zh!=='香港'&&region.zh!=='澳門'}
+function navTo(lat,lng,name){
+ const t=T();
+ const g=`https://www.google.com/maps/dir/?api=1${userPos?`&origin=${userPos.lat},${userPos.lng}`:''}&destination=${lat},${lng}&travelmode=transit`;
+ const opts=[];
+ if(isMainland()){
+   const gc=wgs2gcj(lng,lat),bd=gcj2bd(gc[0],gc[1]);
+   opts.push({n:'🗺️ '+t.navAmap,u:`https://uri.amap.com/navigation?to=${gc[0]},${gc[1]},${encodeURIComponent(name||'目的地')}&mode=car&policy=1&src=worldtravel&coordinate=gaode&callnative=0`});
+   opts.push({n:'🗺️ '+t.navBaidu,u:`https://api.map.baidu.com/direction?destination=${bd[1]},${bd[0]}&mode=transit&region=${encodeURIComponent(region.zh)}&output=html&src=worldtravel`});
+   opts.push({n:'🗺️ '+t.navGoogle,u:g});
+ }else{
+   opts.push({n:'🗺️ '+t.navGoogle,u:g});
+   opts.push({n:'🍎 '+t.navApple,u:`https://maps.apple.com/?daddr=${lat},${lng}${userPos?`&saddr=${userPos.lat},${userPos.lng}`:''}`});
+ }
+ el('navOpts').innerHTML=opts.map((o,i)=>`<button class="btn ${i===0?'btn-acc':''}" style="width:100%;margin-top:8px;min-height:52px" onclick="ext('${o.u.replace(/&/g,'&amp;')}')">${o.n}</button>`).join('');
+ el('navModal').classList.add('show');
+}
+function closeNav(){el('navModal').classList.remove('show')}
 async function jget(u,ms=10000){try{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);const r=await fetch(u,{signal:c.signal});clearTimeout(t);return r.ok?await r.json():null}catch(e){return null}}
 const wikiHost=()=>lang==='en'?'en.wikipedia.org':'zh.wikipedia.org';
 const sumUrl=(host,title)=>`https://${host}/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g,'_'))}`;
@@ -464,7 +519,7 @@ async function setHero(c){
  el('heroEn').textContent=lang==='en'?c.en:`${c.en}${c.ct&&c.ct!=='自訂地點'?' · '+toHans(c.ct):''}`;
  setHeroMetaOnly();
  const d=await jget(sumUrl('en.wikipedia.org',c.en),8000);
- const img=d&&(d.originalimage?d.originalimage.source:(d.thumbnail?d.thumbnail.source:''));
+ const img=d?(d.thumbnail?d.thumbnail.source.replace(/\/\d+px-/, '/1024px-'):(d.originalimage?d.originalimage.source:'')):'';
  const hi=el('heroImg');
  if(img){hi.style.backgroundImage=`url("${img}")`;hi.style.opacity='.5'}else{hi.style.backgroundImage='';hi.style.opacity='0'}
 }
@@ -613,14 +668,24 @@ function centerMe(){if(userPos&&map){map.setView([userPos.lat,userPos.lng],13)}e
 
 <script>
 /* ---------- 景點詳情 ---------- */
+function platSet(){
+ const trip={n:'Trip.com',c:'#287df9',u:kw=>`https://www.trip.com/things-to-do/search?keyword=${kw}`};
+ const kk={n:'KKday',c:'#ff6b35',u:kw=>`https://www.kkday.com/${lang==='en'?'en':(lang==='hans'?'zh-cn':'zh-hk')}/product/productlist?keyword=${kw}`};
+ const kl={n:'Klook',c:'#f46300',u:kw=>`https://www.klook.com/${lang==='en'?'en-US':(lang==='hans'?'zh-CN':'zh-HK')}/search/result/?query=${kw}`};
+ const vi={n:'Viator',c:'#00838f',u:kw=>`https://www.viator.com/searchResults/all?text=${kw}`};
+ const ct=region.ct,city=region.zh;
+ if(city==='香港'||city==='澳門')return[trip,kk,kl];
+ if(ct==='台灣')return[kk,kl,trip];
+ if(ct==='中國')return[trip,kl];
+ if(ct==='日本'||ct==='南韓')return[kk,kl,trip];
+ if(['泰國','新加坡','馬來西亞','越南','印尼','菲律賓'].includes(ct))return[kl,kk,trip];
+ return[trip,vi,kl];
+}
 function renderTicketBox(p){
  const t=T();
  if(!vip){el('dTicketBox').innerHTML=`<div class="lockbox">👑 ${t.tkLock} <button class="btn btn-gold" style="float:right;min-height:38px;padding:4px 13px" onclick="closeSight();go('vip')">${t.goVip}</button></div>`;return}
  const kw=encodeURIComponent((p.wen||p.t)+' '+(region.en||''));
- el('dTicketBox').innerHTML=`
-  <button class="tkbtn" style="background:#287df9" onclick="ext('https://www.trip.com/things-to-do/search?keyword=${kw}')">${t.tripB}</button>
-  <button class="tkbtn" style="background:#ff6b35" onclick="ext('https://www.kkday.com/zh-hk/product/productlist?keyword=${kw}')">${t.kkB}</button>
-  <p style="font-size:.78rem;color:var(--sub);margin-top:8px;line-height:1.55">${t.tkNote}</p>`;
+ el('dTicketBox').innerHTML=platSet().map(pl=>`<button class="tkbtn" style="background:${pl.c}" onclick="ext('${pl.u(kw)}')">🎫 ${pl.n} ${t.bookOn}</button>`).join('')+`<p style="font-size:.78rem;color:var(--sub);margin-top:8px;line-height:1.55">${t.tkNote}</p>`;
 }
 async function openSight(i){
  const p=places[i];if(!p)return;
@@ -644,17 +709,21 @@ async function openSight(i){
      const ex=await jget(`https://${p.whost}/w/api.php?action=query&prop=extracts&explaintext=1&titles=${encodeURIComponent(p.wtitle)}&format=json&origin=*`,10000);
      if(ex&&ex.query&&ex.query.pages){const pg=Object.values(ex.query.pages)[0];if(pg&&pg.extract&&pg.extract.length>full.length)full=pg.extract}
    }
-   el('dText').textContent=full?toHans(full.replace(/==+[^=]+==+/g,'').replace(/\n{2,}/g,'\n').slice(0,1600)):(p.x||t.famous);
+   el('dText').textContent=full?toHans(full.replace(/==+[^=]+==+/g,'').replace(/\n{2,}/g,'\n').slice(0,vip?2600:700)):(p.x||t.famous);
+   if(!vip&&full&&full.length>700)el('dText').insertAdjacentHTML('beforeend',`<div class="lockbox" style="margin-top:10px">👑 ${t.deepLock} <button class="btn btn-gold" style="float:right;min-height:38px;padding:4px 13px" onclick="closeSight();go('vip')">${t.goVip}</button></div>`);
    const BADIMG=/locator|map|logo|icon|diagram|plan|coat|flag|symbol|poster|\.(svg|webm|ogv)/i;
    const mediaImgs=async(host,title)=>{
      const ml=await jget(`https://${host}/api/rest_v1/page/media-list/${encodeURIComponent(title.replace(/ /g,'_'))}`,10000);
      const out=[];
-     if(ml&&ml.items)ml.items.forEach(it=>{if(it.type==='image'&&it.srcset&&it.srcset.length){const s=it.srcset[it.srcset.length-1].src;out.push(s.startsWith('//')?'https:'+s:s)}});
+     if(ml&&ml.items)ml.items.forEach(it=>{if(it.type==='image'&&it.srcset&&it.srcset.length){
+       let best=it.srcset[it.srcset.length-1].src;
+       for(const e of it.srcset){const m=/\/(\d+)px-/.exec(e.src);const w=m?+m[1]:0;if(w>=900&&w<=1400){best=e.src;break}}
+       out.push(best.startsWith('//')?'https:'+best:best)}});
      return out;
    };
    const commonsImgs=async(q)=>{
      if(!q)return[];
-     const d=await jget(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q+' filetype:bitmap')}&gsrnamespace=6&gsrlimit=24&prop=imageinfo&iiprop=url|size&iiurlwidth=1280&format=json&origin=*`,12000);
+     const d=await jget(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q+' filetype:bitmap')}&gsrnamespace=6&gsrlimit=24&prop=imageinfo&iiprop=url|size&iiurlwidth=1024&format=json&origin=*`,12000);
      if(!d||!d.query||!d.query.pages)return[];
      return Object.values(d.query.pages).filter(pg=>pg.imageinfo&&pg.imageinfo[0]&&pg.imageinfo[0].width>=600).sort((a,b)=>(b.imageinfo[0].width*b.imageinfo[0].height)-(a.imageinfo[0].width*a.imageinfo[0].height)).map(pg=>pg.imageinfo[0].thumburl||pg.imageinfo[0].url);
    };
@@ -679,6 +748,76 @@ function acceptTerms(){
  try{localStorage.setItem('wtg_terms',String(TERMS_VER))}catch(e){}
  el('termsModal').classList.remove('show');
  if(!langChosen)openLang();
+}
+
+/* ---------- 小檸檬行程助手（VIP） ---------- */
+let lemonMsgs=[];
+function openLemon(){
+ el('lemonModal').classList.add('show');
+ const t=T();
+ if(!vip){el('lemonBody').innerHTML=`<div style="text-align:center;padding:14px 6px"><div style="font-size:3rem">🍋</div><p style="font-weight:700;line-height:1.7;margin-top:8px">${t.lemonLock}</p><button class="btn btn-gold" style="width:100%;margin-top:12px;min-height:52px" onclick="closeLemon();go('vip')">👑 ${t.goVip}</button></div>`;return}
+ renderLemonChat();
+}
+function closeLemon(){el('lemonModal').classList.remove('show')}
+function renderLemonChat(){
+ const t=T();
+ el('lemonBody').innerHTML=`
+  <div id="lemonMsgs" style="display:flex;flex-direction:column;gap:9px;max-height:52dvh;overflow-y:auto;padding:2px"></div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px">
+    <button class="btn" style="min-height:40px;padding:5px 12px" onclick="lemonAsk(T().chip1)">${t.chip1}</button>
+    <button class="btn" style="min-height:40px;padding:5px 12px" onclick="lemonAsk(T().chip2)">${t.chip2}</button>
+    <button class="btn" style="min-height:40px;padding:5px 12px" onclick="lemonAsk(T().chip3)">${t.chip3}</button>
+  </div>
+  <div class="searchrow" style="margin-top:10px">
+    <input id="lemonInput" placeholder="${t.lemonPh}" onkeydown="if(event.key==='Enter')lemonSend()">
+    <button class="btn btn-acc" style="min-height:51px" onclick="lemonSend()">${t.lemonSend}</button>
+  </div>`;
+ if(!lemonMsgs.length)lemonMsgs.push({who:'lemon',html:'🍋 '+t.lemonHi});
+ drawLemonMsgs();
+}
+function drawLemonMsgs(){
+ const box=el('lemonMsgs');if(!box)return;
+ box.innerHTML=lemonMsgs.map(m=>m.who==='me'
+  ?`<div style="align-self:flex-end;background:var(--acc);color:#fff;border-radius:14px 14px 4px 14px;padding:9px 12px;max-width:85%;font-size:.92rem;line-height:1.6">${m.html}</div>`
+  :`<div style="align-self:flex-start;background:#fdf8ec;border:1px solid #ecd9a0;border-radius:14px 14px 14px 4px;padding:9px 12px;max-width:94%;font-size:.92rem;line-height:1.65">${m.html}</div>`).join('');
+ box.scrollTop=1e6;
+}
+function lemonSend(){const v=el('lemonInput').value.trim();if(v)lemonAsk(v)}
+function lemonAsk(txt){lemonMsgs.push({who:'me',html:txt.replace(/</g,'')});drawLemonMsgs();lemonPlan(txt)}
+async function lemonPlan(txt){
+ const t=T();
+ let target=null;
+ CITIES.forEach(c=>{if(txt.includes(c.zh)||txt.toLowerCase().includes(c.en.toLowerCase()))target=c});
+ const days=/三日|3\s*日|三天|3天/.test(txt)?3:(/兩日|二日|2\s*日|兩天|2天/.test(txt)?2:1);
+ const thinkIdx=lemonMsgs.push({who:'lemon',html:'🍋 '+t.lemonThinking})-1;
+ drawLemonMsgs();
+ try{
+   let switched=false;
+   if(target&&target.en!==region.en){setRegion(target,true);switched=true}
+   if(switched||!places.length)await loadSights();
+   const pool=[...places];const route=[];let cur={lat:region.lat,lng:region.lng};
+   while(pool.length){let bi=0,bd=1e18;pool.forEach((p,i)=>{const d=distM(cur.lat,cur.lng,p.lat,p.lng);if(d<bd){bd=d;bi=i}});const nx=pool.splice(bi,1)[0];route.push(nx);cur=nx}
+   if(txt.includes('換一批')&&route.length>3){const k=1+Math.floor(Math.random()*(route.length-2));route.push(...route.splice(0,k))}
+   const perDay=3,chosen=route.slice(0,Math.min(route.length,days*perDay));
+   const slots=t.lemonSlots;
+   let html=`<b>${t.lemonPlanFor(cName(region),days)}</b>`;
+   chosen.forEach((p,i)=>{
+     const d=Math.floor(i/perDay),s=i%perDay;
+     if(s===0)html+=`<div style="margin-top:10px;font-weight:900;color:var(--accD)">📅 ${t.lemonDay(d+1)}</div>`;
+     html+=`<div style="margin-top:5px">${slots[s]} · <b>${p.t}</b> <a style="color:var(--acc);font-weight:900;cursor:pointer" onclick="closeLemon();navTo(${p.lat},${p.lng},'')">🧭</a></div>`;
+   });
+   html+=`<div style="display:flex;gap:7px;margin-top:11px"><button class="btn btn-acc grow" onclick="lemonAddAll()">${t.addAll}</button><button class="btn" onclick="lemonPlan('${txt.replace(/'/g,'')} · 換一批')">${t.reshuffle}</button></div>`;
+   window.__lemonRoute=chosen;
+   lemonMsgs[thinkIdx]={who:'lemon',html};
+ }catch(e){
+   lemonMsgs[thinkIdx]={who:'lemon',html:'🍋 '+t.noSights};
+ }
+ drawLemonMsgs();
+}
+function lemonAddAll(){
+ (window.__lemonRoute||[]).forEach(p=>{if(!plan.some(x=>x.t===p.t))plan.push(p)});
+ try{localStorage.setItem('wtg_plan',JSON.stringify(plan))}catch(e){}
+ toast(T().addedPlan);
 }
 
 function buildFlightSelects(){
