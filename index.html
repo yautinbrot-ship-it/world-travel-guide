@@ -331,7 +331,8 @@ label.fl{font-size:.78rem;font-weight:700;color:var(--sub);display:block;margin:
   <div class="sheet">
     <b style="font-size:1.15rem" data-i="pickLang">選擇語言 / Language</b>
     <div style="margin-top:8px">
-      <div class="lang-it" onclick="setLang('hant')"><span>繁體中文<small>Traditional Chinese</small></span><span class="tag" data-ltick="hant"></span></div>
+      <div class="lang-it" onclick="setLang('hant')"><span>繁體中文（香港／澳門）<small>廣東話書面語</small></span><span class="tag" data-ltick="hant"></span></div>
+      <div class="lang-it" onclick="setLang('tw')"><span>繁體中文（台灣）<small>台灣用語</small></span><span class="tag" data-ltick="tw"></span></div>
       <div class="lang-it" onclick="setLang('hans')"><span>简体中文<small>Simplified Chinese</small></span><span class="tag" data-ltick="hans"></span></div>
       <div class="lang-it" onclick="setLang('en')"><span>English<small>English</small></span><span class="tag" data-ltick="en"></span></div>
     </div>
@@ -429,6 +430,28 @@ const TERMS={
 hant:`<p class="terms-p"><b>1. 服務說明</b>：世界旅遊指南提供景點、天氣、地圖、匯率同票價連結等旅遊資訊。資料來自 Wikipedia、Open-Meteo、OpenStreetMap 等公開來源，只供參考，實際以官方或商戶公佈為準。</p><p class="terms-p"><b>2. 定位</b>：定位功能只會喺你授權後使用，位置只用嚟顯示你附近嘅資訊，唔會上傳或者儲存去我哋嘅伺服器。</p><p class="terms-p"><b>3. 第三方連結</b>：機票、門票等連結會前往第三方平台（例如 Google Flights、Skyscanner、Trip.com、KKday），交易直接同該平台進行，本應用唔經手你嘅付款，亦唔保證價格同供應。</p><p class="terms-p"><b>4. VIP 收費</b>：Android 版 VIP 經 Google Play 一次性買斷收費 HK$38，付費一次即可永久使用，唔會自動續訂。實際金額以 Google Play 結帳頁顯示為準。</p><p class="terms-p"><b>5. 責任限制</b>：資訊可能有錯漏或過時，出行前請自行核實；因使用本應用資訊而引致嘅損失，本應用唔承擔責任。</p><p class="terms-p"><b>6. 條款更新</b>：條款有更新時會再次顯示，同意後先可以繼續使用。</p>`,
 hans:`<p class="terms-p"><b>1. 服务说明</b>：世界旅游指南提供景点、天气、地图、汇率与票价链接等旅游资讯。数据来自 Wikipedia、Open-Meteo、OpenStreetMap 等公开来源，仅供参考，实际以官方或商户公布为准。</p><p class="terms-p"><b>2. 定位</b>：定位功能只会在你授权后使用，位置只用来显示你附近的资讯，不会上传或存储到我们的服务器。</p><p class="terms-p"><b>3. 第三方链接</b>：机票、门票等链接会前往第三方平台（例如 Google Flights、Skyscanner、Trip.com、KKday），交易直接与该平台进行，本应用不经手你的付款，也不保证价格与供应。</p><p class="terms-p"><b>4. VIP 收费</b>：Android 版 VIP 经 Google Play 一次性买断收费 HK$38，付费一次即可永久使用，不会自动续订。实际金额以 Google Play 结帐页显示为准。</p><p class="terms-p"><b>5. 责任限制</b>：资讯可能有错漏或过时，出行前请自行核实；因使用本应用资讯而引致的损失，本应用不承担责任。</p><p class="terms-p"><b>6. 条款更新</b>：条款有更新时会再次显示，同意后才可以继续使用。</p>`,
 en:`<p class="terms-p"><b>1. Service</b>: World Travel Guide provides travel information such as sights, weather, maps, currency rates and fare links. Data comes from public sources including Wikipedia, Open-Meteo and OpenStreetMap, for reference only — always check official or merchant announcements.</p><p class="terms-p"><b>2. Location</b>: Location is used only with your permission, only to show information near you. It is never uploaded to or stored on our servers.</p><p class="terms-p"><b>3. Third-party links</b>: Flight and ticket links open third-party platforms (e.g. Google Flights, Skyscanner, Trip.com, KKday). Transactions happen directly with those platforms; we never handle your payment and do not guarantee prices or availability.</p><p class="terms-p"><b>4. VIP pricing</b>: On Android, VIP is a one-time purchase of HK$38 via Google Play — pay once and use it forever, no auto-renewal. The final amount is the one shown at Google Play checkout.</p><p class="terms-p"><b>5. Liability</b>: Information may be wrong or outdated; verify before you travel. We are not liable for losses arising from using information in this app.</p><p class="terms-p"><b>6. Updates</b>: When these terms change, they will be shown again and your agreement is required to continue.</p>`};
+STR.tw={...STR.hant,
+regionLabel:'目前查看的地區 — 點按切換',gpsHint:'尚未定位 — 點「定位」立即知道你在哪裡',gpsAt:(c)=>`已定位：你在 ${c} 附近`,
+navCenter:'一鍵導覽去市中心',whereAmI:'我在哪裡',fToL:'目的地機場（跟隨地區）',fRetL:'回程日期（可留空）',
+fNote:'票價隨時變動，點上方按鈕前往查看即時最低價並直接訂票，不另收手續費。',wxFail:'天氣資料暫時無法取得',fxLoading:'匯率載入中…',
+planEmpty:'尚無行程 — 到「景點」點「加入行程」',vipPayNote:'經 Google Play 安全付款 · 一次付費，永久使用',
+perk1:'<b>行程規劃</b> — 收藏景點、安排自己的旅程，一鍵導覽逐個前往',perk2:'<b>匯率換算器</b> — 即時匯率，旅行花費心中有數',perk3:'<b>詳細天氣</b> — 7 日預報含降雨提示',perk4:'<b>離線收藏</b> — 景點資料存在手機，沒網路也能看',perk5:'<b>門票訂票直達</b> — 景點門票直接前往 Trip.com / KKday 訂購',
+vipOn:'已開通 — 謝謝支持，盡情使用！',vipOff:'尚未開通 — 開通後解鎖全部進階功能',vipBtnBuy:'立即開通 VIP',
+vipNoteWeb:'網頁版為試用示範開通；Android 版透過 Google Play 一次性購買正式收費。',vipNoteApp:'Android 版：透過 Google Play 一次性購買，付費一次永久使用。',
+pickRegion:'選擇地區',useMyLoc:'使用我目前的位置（最近城市）',searchPh:'搜尋任何地方：城市、國家、景點…',
+nav:'一鍵導覽',addedPlan:'已加入行程',inPlan:'已經在行程裡了',lockPlan:'行程規劃是 VIP 功能',lockFx:'匯率換算是 VIP 功能',
+noSights:'此區暫時找不到景點資料，試試切換到大城市',notFound:'找不到，試試輸入英文名稱或城市名稱',
+searchAny:(q)=>`搜尋「${q}」— 任何世界地點`,switched:(c)=>`已切換到 ${c}`,locFail:'無法取得定位，請檢查手機定位權限',locating:'定位中…',
+voiceFail:'語音搜尋失敗，請再試一次',voiceNone:'此裝置不支援語音搜尋',voiceListening:'正在聆聽…請說出想去的地方',
+fOpenedG:'已開啟 Google Flights 查看即時票價',fOpenedS:'已開啟 Skyscanner 比較票價',
+navTitle:'選擇導覽',deepLock:'深入介紹是 VIP 專享 — 開通後看完整版',
+lemonTitle:'小檸檬 · 行程助手',lemonHi:'你好！我是小檸檬 🍋 告訴我想去哪裡、玩幾天，我馬上幫你規劃行程！',
+lemonLock:'小檸檬行程助手是 VIP 專享功能 — 開通後，告訴它想去哪，它馬上幫你規劃行程！',lemonPh:'例如：我想去大阪玩兩天',lemonSend:'送出',lemonThinking:'讓我想想…',
+lemonPlanFor:(c,d)=>`幫你規劃好了 ${c} ${d} 天行程：`,lemonDay:(d)=>`第 ${d} 天`,addAll:'📍 全部加入行程',reshuffle:'🔀 換一批',
+chip1:'幫我規劃一日遊',chip2:'兩天一夜慢慢玩',chip3:'三天深度遊',
+fromCenter:'距市中心',distYou:'距你',accWarn:(m)=>` · 定位誤差約 ±${m} 公尺`,
+planL:'永久方案',tkNote:'即時票價、開放時間與入場安排以訂票平台為準。'};
+TERMS.tw=`<p class="terms-p"><b>1. 服務說明</b>：世界旅遊指南提供景點、天氣、地圖、匯率與票價連結等旅遊資訊。資料來自 Wikipedia、Open-Meteo、OpenStreetMap 等公開來源，僅供參考，實際以官方或商家公布為準。</p><p class="terms-p"><b>2. 定位</b>：定位功能只會在你授權後使用，位置只用來顯示你附近的資訊，不會上傳或儲存到我們的伺服器。</p><p class="terms-p"><b>3. 第三方連結</b>：機票、門票等連結會前往第三方平台（例如 Google Flights、Skyscanner、Trip.com、KKday），交易直接與該平台進行，本應用不經手你的付款，也不保證價格與供應。</p><p class="terms-p"><b>4. VIP 收費</b>：Android 版 VIP 經 Google Play 一次性買斷收費 HK$38，付費一次即可永久使用，不會自動續訂。實際金額以 Google Play 結帳頁顯示為準。</p><p class="terms-p"><b>5. 責任限制</b>：資訊可能有錯誤或過時，出行前請自行確認；因使用本應用資訊而造成的損失，本應用不承擔責任。</p><p class="terms-p"><b>6. 條款更新</b>：條款更新時會再次顯示，同意後才能繼續使用。</p>`;
 </script>
 
 <script>
@@ -440,6 +463,7 @@ try{const r=JSON.parse(localStorage.getItem('wtg_region')||'null');if(r)region=r
  plan=JSON.parse(localStorage.getItem('wtg_plan')||'[]');
  vip=localStorage.getItem('wtg_vip')==='1';}catch(e){}
 const T=()=>STR[lang]||STR.hant;
+const locTag=()=>lang==='en'?'en-GB':(lang==='tw'?'zh-TW':'zh-HK');
 const cName=c=>lang==='en'?c.en:toHans(c.zh);
 const distM=(a,b,c,d)=>{if(a==null||c==null)return 1e9;const p=Math.PI/180,x=Math.sin((c-a)*p/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin((d-b)*p/2)**2;return 12742000*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))};
 const fmtD=m=>m>=1000?(m/1000).toFixed(1)+' '+T().distKm:Math.round(m)+' '+T().distM;
@@ -470,8 +494,8 @@ function navTo(lat,lng,name){
  const opts=[];
  if(isMainland()){
    const gc=wgs2gcj(lng,lat),bd=gcj2bd(gc[0],gc[1]);
-   opts.push({n:'🗺️ '+t.navAmap,u:`https://uri.amap.com/navigation?to=${gc[0]},${gc[1]},${encodeURIComponent(name||'目的地')}&mode=car&policy=1&src=worldtravel&coordinate=gaode&callnative=0`});
-   opts.push({n:'🗺️ '+t.navBaidu,u:`https://api.map.baidu.com/direction?destination=${bd[1]},${bd[0]}&mode=transit&region=${encodeURIComponent(region.zh)}&output=html&src=worldtravel`});
+   opts.push({n:'🗺️ '+t.navAmap,u:`https://uri.amap.com/marker?position=${gc[0]},${gc[1]}&name=${encodeURIComponent(name||'目的地')}&src=worldtravel&coordinate=gaode&callnative=0`});
+   opts.push({n:'🗺️ '+t.navBaidu,u:`https://api.map.baidu.com/marker?location=${bd[1]},${bd[0]}&title=${encodeURIComponent(name||'目的地')}&content=${encodeURIComponent(name||'景點')}&output=html&src=worldtravel`});
    opts.push({n:'🗺️ '+t.navGoogle,u:g});
  }else{
    opts.push({n:'🗺️ '+t.navGoogle,u:g});
@@ -489,15 +513,16 @@ function applyI18n(){
  const t=T();
  document.querySelectorAll('[data-i]').forEach(n=>{const k=n.getAttribute('data-i');if(t[k]!=null)n.innerHTML=t[k]});
  document.querySelectorAll('[data-i-ph]').forEach(n=>{const k=n.getAttribute('data-i-ph');if(t[k]!=null)n.placeholder=t[k]});
- el('langName').textContent=lang==='en'?'English':(lang==='hans'?'简体中文':'繁體中文');
+ el('langName').textContent=lang==='en'?'English':(lang==='hans'?'简体中文':(lang==='tw'?'繁體（台灣）':'繁體（港澳）'));
  document.querySelectorAll('[data-ltick]').forEach(n=>n.textContent=n.getAttribute('data-ltick')===lang?'✓':'');
- document.documentElement.lang=lang==='en'?'en':(lang==='hans'?'zh-Hans':'zh-Hant');
+ document.documentElement.lang=lang==='en'?'en':(lang==='hans'?'zh-Hans':(lang==='tw'?'zh-TW':'zh-Hant'));
 }
 function openLang(){el('langModal').classList.add('show')}
 function closeLang(){el('langModal').classList.remove('show')}
 function setLang(l){
  lang=l;try{localStorage.setItem('wtg_lang',l)}catch(e){}
  applyI18n();closeLang();updVipUI();
+ if(+localStorage.getItem('wtg_terms')<TERMS_VER)setTimeout(openTerms,350);
  el('regionName').textContent=lang==='en'?region.en:`${toHans(region.zh)} ${region.en}`;
  buildFlightSelects();setHero(region);loadSights();loadWx(true);renderInfo();
 }
@@ -524,7 +549,7 @@ async function setHero(c){
  if(img){hi.style.backgroundImage=`url("${img}")`;hi.style.opacity='.5'}else{hi.style.backgroundImage='';hi.style.opacity='0'}
 }
 function setHeroMetaOnly(){
- let lt='';try{lt=new Intl.DateTimeFormat(lang==='en'?'en-GB':'zh-HK',{hour:'2-digit',minute:'2-digit',timeZone:region.tz}).format(new Date())}catch(e){}
+ let lt='';try{lt=new Intl.DateTimeFormat(locTag(),{hour:'2-digit',minute:'2-digit',timeZone:region.tz}).format(new Date())}catch(e){}
  el('heroMeta').textContent=`${T().localTime} ${lt}${wxToday?' · '+wxToday:''}`;
 }
 function setRegion(c,quiet){
@@ -576,7 +601,7 @@ function startVoice(){
  if(SR){
    try{
      const r=new SR();
-     r.lang=lang==='en'?'en-US':(lang==='hans'?'zh-CN':'yue-Hant-HK');
+     r.lang=lang==='en'?'en-US':(lang==='hans'?'zh-CN':(lang==='tw'?'zh-TW':'yue-Hant-HK'));
      r.interimResults=false;r.maxAlternatives=1;
      el('micBtn').classList.add('rec');toast(T().voiceListening);
      r.onresult=e=>{onVoiceResult(e.results[0][0].transcript)};
@@ -670,8 +695,8 @@ function centerMe(){if(userPos&&map){map.setView([userPos.lat,userPos.lng],13)}e
 /* ---------- 景點詳情 ---------- */
 function platSet(){
  const trip={n:'Trip.com',c:'#287df9',u:kw=>`https://www.trip.com/things-to-do/search?keyword=${kw}`};
- const kk={n:'KKday',c:'#ff6b35',u:kw=>`https://www.kkday.com/${lang==='en'?'en':(lang==='hans'?'zh-cn':'zh-hk')}/product/productlist?keyword=${kw}`};
- const kl={n:'Klook',c:'#f46300',u:kw=>`https://www.klook.com/${lang==='en'?'en-US':(lang==='hans'?'zh-CN':'zh-HK')}/search/result/?query=${kw}`};
+ const kk={n:'KKday',c:'#ff6b35',u:kw=>`https://www.kkday.com/${lang==='en'?'en':(lang==='hans'?'zh-cn':(lang==='tw'?'zh-tw':'zh-hk'))}/product/productlist?keyword=${kw}`};
+ const kl={n:'Klook',c:'#f46300',u:kw=>`https://www.klook.com/${lang==='en'?'en-US':(lang==='hans'?'zh-CN':(lang==='tw'?'zh-TW':'zh-HK'))}/search/result/?query=${kw}`};
  const vi={n:'Viator',c:'#00838f',u:kw=>`https://www.viator.com/searchResults/all?text=${kw}`};
  const ct=region.ct,city=region.zh;
  if(city==='香港'||city==='澳門')return[trip,kk,kl];
@@ -747,7 +772,6 @@ function openTerms(){el('termsBody').innerHTML=TERMS[lang]||TERMS.hant;el('terms
 function acceptTerms(){
  try{localStorage.setItem('wtg_terms',String(TERMS_VER))}catch(e){}
  el('termsModal').classList.remove('show');
- if(!langChosen)openLang();
 }
 
 /* ---------- 小檸檬行程助手（VIP） ---------- */
@@ -910,7 +934,7 @@ function onVipPurchased(){
 }
 
 function renderInfo(){
- let lt='—';try{lt=new Intl.DateTimeFormat(lang==='en'?'en-GB':'zh-HK',{hour:'2-digit',minute:'2-digit',weekday:'short',timeZone:region.tz}).format(new Date())}catch(e){}
+ let lt='—';try{lt=new Intl.DateTimeFormat(locTag(),{hour:'2-digit',minute:'2-digit',weekday:'short',timeZone:region.tz}).format(new Date())}catch(e){}
  const t=T();
  const rows=[
   [t.iCountry,toHans(region.ct)],[t.iCity,`${cName(region)} ${region.en}`],
@@ -926,8 +950,8 @@ function renderInfo(){
  el('regionName').textContent=lang==='en'?region.en:`${toHans(region.zh)} ${region.en}`;
  buildFlightSelects();setHero(region);loadSights();loadWx(true);locate(false);renderInfo();
  const termsOk=+localStorage.getItem('wtg_terms')>=TERMS_VER;
- if(!termsOk)setTimeout(openTerms,400);
- else if(!langChosen)setTimeout(openLang,600);
+ if(!langChosen)setTimeout(openLang,400);
+ else if(!termsOk)setTimeout(openTerms,400);
 })();
 </script>
 </body>
