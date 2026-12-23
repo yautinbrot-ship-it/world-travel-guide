@@ -1,0 +1,63 @@
+name: Build Android AAB
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'android/**'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: sdkmanager "platforms;android-37" "build-tools;37.0.0"
+
+      - name: Install Pillow (icon generation)
+        run: pip install pillow
+
+      - name: Generate launcher icons
+        run: python3 android/make_icon.py .
+
+      - name: Prepare signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > android/release.jks
+            echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "Using release keystore from secrets"
+          else
+            keytool -genkeypair -keystore android/release.jks -alias worldtravel \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass android -keypass android \
+              -dname "CN=World Travel Guide, OU=App, O=YauTin Studio, L=HK, ST=HK, C=HK"
+            echo "KEYSTORE_PASSWORD=android" >> "$GITHUB_ENV"
+            echo "::warning::No KEYSTORE_B64 secret set: using a TEMPORARY key. Artifacts are for testing only, not for Play upload."
+          fi
+
+      - name: Build AAB + test APK
+        run: bash android/build.sh
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: worldtravel-android
+          path: dist/
+          if-no-files-found: error
