@@ -85,8 +85,7 @@ public class MainActivity extends Activity {
                     try {
                         if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
                             billingReady = true;
-                            queryProducts();
-                            queryActivePurchases();
+                            jsToast("Play 收款連接成功（第二步測試）");
                         }
                     } catch (Throwable ignored) {}
                 }
@@ -201,8 +200,7 @@ public class MainActivity extends Activity {
                     }
                     ProductDetails pd = detailsMap.get(productId);
                     if (pd == null) {
-                        queryProducts();
-                        jsToast("商品資料載入中，請稍等再撳一次");
+                        jsToast("收款已連接成功，下一步先開放查價同購買");
                         return;
                     }
                     BillingFlowParams.ProductDetailsParams.Builder pdb =
@@ -396,10 +394,7 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
-                // Start billing well after the UI is up; it can never block startup.
-                new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                    try { setupBilling(); } catch (Throwable ignored) {}
-                }, 2000);
+                // Step 2: billing starts only when the user taps buy.
             }
         });
 
@@ -415,7 +410,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        try { queryActivePurchases(); } catch (Throwable ignored) {}
     }
 
     @Override
