@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.WindowManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.webkit.GeolocationPermissions;
@@ -309,6 +310,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Fullscreen: hide the system status bar (time/battery icons)
+        try { getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN); } catch (Throwable ignored) {}
         try {
             buildUi();
         } catch (Throwable t) {
